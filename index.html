@@ -30,6 +30,8 @@
   
 
   <link rel="stylesheet" href="css/planejamento.css?v=20261023-v25-46-72-atividades">
+<style>
+#viewDiasValidacao .dias-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end} #viewDiasValidacao .dias-controls label{display:grid;gap:5px;font-size:14px} #viewDiasValidacao .dias-controls :is(input,select,button){border:1px solid #ded4e8;border-radius:10px;padding:10px;background:white;color:#2d1553;font:inherit} #viewDiasValidacao .dias-controls button{background:#64037e;color:white;cursor:pointer} #diasPrazo{width:90px} #diasAte7{color:#16803c} #diasAcima15{color:#b42318} #diasSemData{color:#9a6700} #viewDiasValidacao td:first-child,#viewDiasValidacao th:first-child{position:sticky;left:0;background:#fff;z-index:1;min-width:180px} #viewDiasValidacao th:first-child{background:#f3eef8;z-index:3} #viewDiasValidacao td{vertical-align:top} #diasFonteStatus,#diasResumo{padding:12px; font-size:14px} </style>
 </head>
 
 
@@ -1341,12 +1343,12 @@
       <section id="viewDiasValidacao" class="page-view" data-page="dias-validacao">
         <div class="section-heading">
           <div>
-            <h2>Análise de Dias para Validação</h2>
+            <h2>Monitoramento de prazos</h2>
             <p>Acompanhe materiais aguardando avaliação e ciclos concluídos. O tempo de espera usa a data de liberação disponível; não representa tempo exclusivo do professor.</p>
           </div>
         </div>
-        <div class="section-heading"><div><label>Prazo de referência (dias) <input id="diasPrazo" type="number" min="1" max="365" value="7"></label> <label>Contagem <select id="diasModo"><option value="corridos">Corridos</option><option value="uteis">Úteis (segunda a sexta)</option></select></label> <label>Visão <select id="diasVisao"><option value="todos">Todas</option><option value="pendente">Aguardando NQ</option><option value="concluido">Validados</option><option value="ajuste">Em ajuste</option></select></label> <button id="diasExportar" type="button">Exportar CSV (Excel)</button></div></div>
-        <section class="mini-kpis four">
+        <div class="section-heading"><div class="dias-controls"><label>Prazo de referência (dias) <input id="diasPrazo" type="number" min="1" max="365" value="7"></label> <label>Contagem <select id="diasModo"><option value="corridos">Corridos</option><option value="uteis">Úteis (segunda a sexta)</option></select></label> <label>Visão <select id="diasVisao"><option value="todos">Todas</option><option value="pendente">Aguardando NQ</option><option value="concluido">Validados</option><option value="ajuste">Em ajuste</option></select></label> <label>Semestre <select id="diasSemestre"><option value="">Todos</option></select></label><button id="diasExportar" type="button">Exportar Excel</button><button id="diasEvidencias" type="button">Consultar avaliações e responsáveis</button></div></div>
+        <p id="diasFonteStatus" role="status">Evidências ainda não consultadas.</p><section class="mini-kpis four">
           <article class="mini-kpi"><span>Média dos validados</span><strong id="diasMedia">0</strong></article>
           <article class="mini-kpi"><span>Mediana dos validados</span><strong id="diasMediana">0</strong></article>
           <article class="mini-kpi"><span>Pendentes dentro do prazo</span><strong id="diasAte7">0</strong></article>
@@ -1360,7 +1362,7 @@
         <div class="table-card analytics-table-card">
           <p id="diasResumo" aria-live="polite"></p><div class="table-scroll">
             <table class="data-table">
-              <thead><tr><th>Título</th><th>Unidade/Material</th><th>Bloco</th><th>Matriz</th><th>Gestor</th><th>Revisor</th><th>Status</th><th>Liberação</th><th>Validação</th><th>Dias</th><th>Prazo</th></tr></thead>
+              <thead><tr><th>Título</th><th>Unidade/Material</th><th>Bloco</th><th>Matriz</th><th>Gestor</th><th>Revisor</th><th>Status</th><th>Liberação</th><th>Validação</th><th>Dias</th><th>Prazo</th><th>Semestre</th><th>Evidência de avaliação</th><th>Avaliador</th><th>Data do formulário</th><th>Conceito final</th></tr></thead>
               <tbody id="tbodyDiasValidacao"></tbody>
             </table>
           </div>
@@ -1649,7 +1651,8 @@
   <script defer src="js/operacao-historico.js?v=20261019-v25-46-68-chegada-historico"></script>
   <script defer src="js/paginas.js?v=20261019-v25-46-68-chegada-historico"></script>
 
-  <script defer src="js/indicadores.js?v=20261126-dias-1"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="js/indicadores.js?v=20261126-dias-2"></script>
 
   <script defer src="js/resultados.js?v=20260901-v20-ordenacao-colunas"></script>
 

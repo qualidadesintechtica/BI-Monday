@@ -57,7 +57,21 @@
   function fmtData(v){ if(!v)return "--"; const d=new Date(v); return Number.isNaN(d.getTime())?"--":d.toLocaleDateString("pt-BR"); }
   function mediana(nums){ if(!nums.length)return 0; const s=[...nums].sort((a,b)=>a-b),m=Math.floor(s.length/2); return s.length%2?s[m]:(s[m-1]+s[m])/2; }
 
-  let diasFonte=[];
+  let diasFonte=[], evidencias=null, nomes=new Map(), consulta=false;
+  const normDias=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
+  function nomeDias(v){return nomes.get(normDias(v))||texto(v,'—');}
+  async function carregarDiasEvidencias(){
+    if(consulta)return; consulta=true; const b=document.getElementById('diasEvidencias');if(b)b.disabled=true;
+    const ler=async(view,campos,ordem)=>{const out=[];for(let i=0;i<100000;i+=500){const {data,error}=await window.biSupabase.from(view).select(campos).order(ordem).range(i,i+499);if(error)throw error;out.push(...(data||[]));if((data||[]).length<500)return out;}throw Error('Limite de leitura atingido');};
+    try{setText('diasFonteStatus','Consultando formulários e cadastro oficial…');const results=await Promise.allSettled([ler('vw_materiais_monday_avaliacoes_autenticadas','id,validacao_material_item_id,avaliador,matriz_oferta,data_avaliacao,data_avaliacao_hora,conceito_final','id'),ler('vw_banco_professores_nq','vinculo_id,docente,email','vinculo_id')]);
+    if(results[1].status==='fulfilled'){const map=new Map();for(const r of results[1].value){for(const k of [normDias(r.email),normDias(r.docente)])if(k&&r.docente){if(!map.has(k))map.set(k,new Set());map.get(k).add(r.docente);}}nomes=new Map([...map].filter(([,v])=>v.size===1).map(([k,v])=>[k,[...v][0]]));}
+    if(results[0].status==='fulfilled'){evidencias=new Map();for(const r of results[0].value){const k=String(r.validacao_material_item_id??'');if(!k)continue;if(!evidencias.has(k))evidencias.set(k,[]);evidencias.get(k).push(r);}}
+    setText('diasFonteStatus',results.map((r,i)=>r.status==='fulfilled'?`${i?'Cadastro':'Formulários'}: ${r.value.length} registros`:`${i?'Cadastro':'Formulários'} indisponíveis: ${r.reason?.message||'erro'}`).join(' · ')+' — evidência histórica, não baixa automática.');renderDias(diasFonte);
+    }finally{consulta=false;if(b)b.disabled=false;}
+  }
+  function evidenciaDias(x){if(!evidencias)return ['Não consultada','','',''];const k=String(x.monday_item_validacao??'');if(!k)return ['Sem vínculo Monday','','',''];const rs=(evidencias.get(k)||[]).filter(r=>normDias(r.matriz_oferta)&&normDias(r.matriz_oferta)===normDias(x.matriz_oferta)&&r.conceito_final&&r.avaliador&&diaCivil(r.data_avaliacao_hora||r.data_avaliacao)!==null).sort((a,b)=>String(b.data_avaliacao_hora||b.data_avaliacao).localeCompare(String(a.data_avaliacao_hora||a.data_avaliacao)));const r=rs[0];return r?['Formulário localizado (histórico)',nomeDias(r.avaliador),dataBR(r.data_avaliacao_hora||r.data_avaliacao),r.conceito_final]:['Sem evidência completa correspondente','','',''];}
+  function dataBR(v){const n=diaCivil(v);return n===null?'—':new Date(n).toISOString().slice(0,10).split('-').reverse().join('/');}
+
   function diaCivil(v){
     if(!v)return null;
     const s=String(v); let k;
@@ -70,22 +84,24 @@
     diasFonte=dados||[];
     const el=id=>document.getElementById(id), prazo=Math.min(365,Math.max(1,Number(el('diasPrazo')?.value)||7)), uteis=el('diasModo')?.value==='uteis',visao=el('diasVisao')?.value||'todos';
     const hoje=new Date().toISOString();
-    const rows=unicos(diasFonte).filter(x=>ehNQ(x)||ehAjuste(x)||x.eh_ajuste===true||x.status_validacao==='Validado').map(x=>{const tipo=ehNQ(x)?'pendente':x.status_validacao==='Validado'?'concluido':'ajuste';return {...x,tipo,dias:tipo==='ajuste'?null:intervalo(x.data_liberacao_validacao,tipo==='pendente'?hoje:x.data_validacao,uteis)};});
+    const sem=el("diasSemestre");if(sem){const prev=sem.value;sem.replaceChildren(new Option("Todos",""),...[...new Set(diasFonte.map(x=>x.semestre_oferta).filter(Boolean))].sort().map(v=>new Option(v,v)));sem.value=[...sem.options].some(o=>o.value===prev)?prev:"";}
+    const rows=unicos(diasFonte.filter(x=>!sem?.value||String(x.semestre_oferta)===sem.value)).filter(x=>ehNQ(x)||ehAjuste(x)||x.eh_ajuste===true||x.status_validacao==='Validado').map(x=>{const tipo=ehNQ(x)?'pendente':x.status_validacao==='Validado'?'concluido':'ajuste';return {...x,tipo,dias:tipo==='ajuste'?null:intervalo(x.data_liberacao_validacao,tipo==='pendente'?hoje:x.data_validacao,uteis)};});
     const pend=rows.filter(x=>x.tipo==='pendente'), nums=rows.filter(x=>x.tipo==='concluido'&&x.dias!==null).map(x=>x.dias);
     setText('diasMedia',nums.length?(nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(1):'—');setText('diasMediana',nums.length?mediana(nums).toFixed(1):'—');
     setText('diasPend',pend.filter(x=>x.status_validacao==='Liberado para validação - NQ').length);setText('diasReval',pend.filter(x=>x.status_validacao==='Revalidar - NQ').length);setText('diasAjuste',rows.filter(x=>x.tipo==='ajuste').length);setText('diasSemData',rows.filter(x=>x.tipo!=='ajuste'&&x.dias===null).length);
     setText('diasAte7',pend.filter(x=>x.dias!==null&&x.dias<=prazo).length);setText('diasAcima15',pend.filter(x=>x.dias!==null&&x.dias>prazo).length);
     const faixas=[[0,3],[4,7],[8,15],[16,30],[31,Infinity]];
     chartDiasFaixas=initChart('graficoDiasFaixas',chartDiasFaixas);chartDiasFaixas?.setOption({tooltip:{trigger:'axis'},legend:{top:0},grid:{left:45,right:20,top:45,bottom:40},xAxis:{type:'category',data:['0–3','4–7','8–15','16–30','31+']},yAxis:{type:'value',minInterval:1},series:[{name:'Aguardando NQ',type:'bar',data:faixas.map(([a,b])=>pend.filter(x=>x.dias!==null&&x.dias>=a&&x.dias<=b).length)},{name:'Validados',type:'bar',data:faixas.map(([a,b])=>nums.filter(n=>n>=a&&n<=b).length)}]});
-    const m=new Map();pend.forEach(x=>{const n=texto(x.revisor_validador||x.gestor_validacao_nq,'Não informado');m.set(n,(m.get(n)||0)+1);});const top=[...m].sort((a,b)=>b[1]-a[1]).slice(0,15).reverse();
+    const m=new Map();pend.forEach(x=>{const n=nomeDias(x.revisor_validador||x.gestor_validacao_nq||'Não informado');m.set(n,(m.get(n)||0)+1);});const top=[...m].sort((a,b)=>b[1]-a[1]).slice(0,15).reverse();
     chartDiasBloco=initChart('graficoDiasBloco',chartDiasBloco);chartDiasBloco?.setOption({tooltip:{trigger:'axis'},grid:{left:165,right:25,top:15,bottom:30},xAxis:{type:'value',minInterval:1},yAxis:{type:'category',data:top.map(x=>x[0]),axisLabel:{width:150,overflow:'truncate'}},series:[{type:'bar',data:top.map(x=>x[1])}]});
     const esc=v=>texto(v,'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const dadosTabela=rows.filter(x=>visao==='todos'||x.tipo===visao).sort((a,b)=>(b.dias??-1)-(a.dias??-1));
-    const cells=x=>[x.titulo,x.unidade_material||x.id_ua,x.bloco,x.matriz_oferta,x.gestor_validacao_nq,x.revisor_validador,x.status_validacao,x.data_liberacao_validacao,x.data_validacao,x.dias??'—',x.tipo==='ajuste'?'Tempo em ajuste indisponível':x.dias===null?'Sem data confiável':x.dias>prazo?'Acima do prazo':'Dentro do prazo'];
+    const cells=x=>[x.titulo,x.unidade_material||x.id_ua,x.bloco,x.matriz_oferta,nomeDias(x.gestor_validacao_nq),nomeDias(x.revisor_validador),x.status_validacao,dataBR(x.data_liberacao_validacao),dataBR(x.data_validacao),x.dias??'—',x.tipo==='ajuste'?'Tempo em ajuste indisponível':x.dias===null?'Sem data confiável':x.dias>prazo?'Acima do prazo':'Dentro do prazo',x.semestre_oferta,...evidenciaDias(x)];
     setText('diasResumo',`${dadosTabela.length} materiais · exibindo até 500; exportação inclui todos da visão. Indicadores e gráficos respeitam os filtros globais. Dias úteis não descontam feriados.`);
-    const tb=el('tbodyDiasValidacao');if(tb)tb.innerHTML=dadosTabela.length?dadosTabela.slice(0,500).map(x=>'<tr>'+cells(x).map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="11">Nenhum material nesta visão.</td></tr>';
-    ['diasPrazo','diasModo','diasVisao'].forEach(id=>{if(el(id))el(id).onchange=()=>renderDias(diasFonte);});
-    if(el('diasExportar'))el('diasExportar').onclick=()=>{const csv=v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';const linhas=[['Título','UA','Bloco','Matriz','Gestor','Revisor','Status','Liberação','Validação','Dias','Prazo'],...dadosTabela.map(cells)];const url=URL.createObjectURL(new Blob(['\ufeff'+linhas.map(r=>r.map(csv).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='dias-validacao.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+    const tb=el('tbodyDiasValidacao');if(tb)tb.innerHTML=dadosTabela.length?dadosTabela.slice(0,500).map(x=>'<tr>'+cells(x).map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="16">Nenhum material nesta visão.</td></tr>';
+    ['diasPrazo','diasModo','diasVisao','diasSemestre'].forEach(id=>{if(el(id))el(id).onchange=()=>renderDias(diasFonte);});
+    if(el('diasEvidencias'))el('diasEvidencias').onclick=carregarDiasEvidencias;
+    if(el('diasExportar'))el('diasExportar').onclick=()=>{const headers=['Título','UA','Bloco','Matriz','Gestor','Revisor','Status','Liberação','Validação','Dias','Prazo','Semestre','Evidência','Avaliador','Data formulário','Conceito final'];if(window.XLSX){const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([headers,...dadosTabela.map(cells)]);ws['!autofilter']={ref:ws['!ref']};ws['!cols']=headers.map((h,i)=>({wch:i===0?42:Math.max(18,h.length+3)}));XLSX.utils.book_append_sheet(wb,ws,'Dias para validação');XLSX.writeFile(wb,'dias-validacao.xlsx');return;}const csv=v=>'"'+String(v??'').replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';const linhas=[headers,...dadosTabela.map(cells)];const url=URL.createObjectURL(new Blob(['\ufeff'+linhas.map(r=>r.map(csv).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='dias-validacao.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   }
 
   function chaveData(v){ if(!v)return null; const d=new Date(v); if(Number.isNaN(d.getTime()))return null; return d.toISOString().slice(0,10); }
