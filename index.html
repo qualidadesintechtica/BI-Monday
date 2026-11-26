@@ -1342,23 +1342,25 @@
         <div class="section-heading">
           <div>
             <h2>Análise de Dias para Validação</h2>
-            <p>Tempo decorrido entre a liberação e a validação dos materiais que possuem as duas datas preenchidas.</p>
+            <p>Acompanhe materiais aguardando avaliação e ciclos concluídos. O tempo de espera usa a data de liberação disponível; não representa tempo exclusivo do professor.</p>
           </div>
         </div>
+        <div class="section-heading"><div><label>Prazo de referência (dias) <input id="diasPrazo" type="number" min="1" max="365" value="7"></label> <label>Contagem <select id="diasModo"><option value="corridos">Corridos</option><option value="uteis">Úteis (segunda a sexta)</option></select></label> <label>Visão <select id="diasVisao"><option value="todos">Todas</option><option value="pendente">Aguardando NQ</option><option value="concluido">Validados</option><option value="ajuste">Em ajuste</option></select></label> <button id="diasExportar" type="button">Exportar CSV (Excel)</button></div></div>
         <section class="mini-kpis four">
-          <article class="mini-kpi"><span>Média de dias</span><strong id="diasMedia">0</strong></article>
-          <article class="mini-kpi"><span>Mediana</span><strong id="diasMediana">0</strong></article>
-          <article class="mini-kpi"><span>Até 7 dias</span><strong id="diasAte7">0</strong></article>
-          <article class="mini-kpi"><span>Acima de 15 dias</span><strong id="diasAcima15">0</strong></article>
+          <article class="mini-kpi"><span>Média dos validados</span><strong id="diasMedia">0</strong></article>
+          <article class="mini-kpi"><span>Mediana dos validados</span><strong id="diasMediana">0</strong></article>
+          <article class="mini-kpi"><span>Pendentes dentro do prazo</span><strong id="diasAte7">0</strong></article>
+          <article class="mini-kpi"><span>Pendentes acima do prazo</span><strong id="diasAcima15">0</strong></article>
         </section>
+        <section class="mini-kpis four"><article class="mini-kpi"><span>Aguardando validação</span><strong id="diasPend">0</strong></article><article class="mini-kpi"><span>Aguardando revalidação</span><strong id="diasReval">0</strong></article><article class="mini-kpi"><span>Em ajuste</span><strong id="diasAjuste">0</strong></article><article class="mini-kpi"><span>Sem datas confiáveis</span><strong id="diasSemData">0</strong></article></section>
         <section class="charts analytics-grid">
           <article class="chart-card"><h3>Faixas de tempo</h3><div id="graficoDiasFaixas" class="chart"></div></article>
-          <article class="chart-card"><h3>Média por bloco</h3><div id="graficoDiasBloco" class="chart"></div></article>
+          <article class="chart-card"><h3>Pendências por responsável (top 15)</h3><div id="graficoDiasBloco" class="chart"></div></article>
         </section>
         <div class="table-card analytics-table-card">
-          <div class="table-scroll">
+          <p id="diasResumo" aria-live="polite"></p><div class="table-scroll">
             <table class="data-table">
-              <thead><tr><th>Título</th><th>Unidade/Material</th><th>Bloco</th><th>Status</th><th>Liberação</th><th>Validação</th><th>Dias</th></tr></thead>
+              <thead><tr><th>Título</th><th>Unidade/Material</th><th>Bloco</th><th>Matriz</th><th>Gestor</th><th>Revisor</th><th>Status</th><th>Liberação</th><th>Validação</th><th>Dias</th><th>Prazo</th></tr></thead>
               <tbody id="tbodyDiasValidacao"></tbody>
             </table>
           </div>
@@ -1647,7 +1649,7 @@
   <script defer src="js/operacao-historico.js?v=20261019-v25-46-68-chegada-historico"></script>
   <script defer src="js/paginas.js?v=20261019-v25-46-68-chegada-historico"></script>
 
-  <script defer src="js/indicadores.js?v=20261013-v25-46-66-carregamento"></script>
+  <script defer src="js/indicadores.js?v=20261126-dias-1"></script>
 
   <script defer src="js/resultados.js?v=20260901-v20-ordenacao-colunas"></script>
 
