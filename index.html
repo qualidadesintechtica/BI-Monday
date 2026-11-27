@@ -1357,16 +1357,17 @@
         <section class="mini-kpis four"><article class="mini-kpi"><span>Aguardando validação</span><strong id="diasPend">0</strong></article><article class="mini-kpi"><span>Aguardando revalidação</span><strong id="diasReval">0</strong></article><article class="mini-kpi"><span>Em ajuste</span><strong id="diasAjuste">0</strong></article><article class="mini-kpi"><span>Sem datas confiáveis</span><strong id="diasSemData">0</strong></article></section>
         <section class="charts analytics-grid">
           <article class="chart-card"><h3>Faixas de tempo — pendentes</h3><div id="graficoDiasFaixas" class="chart"></div></article>
-          <article class="chart-card"><h3>Faixas de tempo — validados</h3><div id="graficoDiasConcluidos" class="chart"></div></article><article class="chart-card"><h3>Pendências por responsável (top 15)</h3><div id="graficoDiasBloco" class="chart"></div></article>
+          <article class="chart-card"><h3>Faixas de tempo — validados</h3><div id="graficoDiasConcluidos" class="chart"></div></article><article class="chart-card" style="grid-column:1/-1"><h3>Pendências por responsável (top 15)</h3><div id="graficoDiasBloco" class="chart"></div></article>
         </section>
         <div class="table-card analytics-table-card">
-          <p id="diasResumo" aria-live="polite"></p><div class="table-scroll">
+          <p style="padding:12px">Pendentes sem datas confiáveis: <strong id="diasPendSemData">—</strong></p><p id="diasResumo" aria-live="polite"></p><div class="table-scroll">
             <table class="data-table">
-              <thead><tr><th>Título</th><th>Unidade/Material</th><th>Bloco</th><th>Matriz</th><th>Gestor</th><th>Revisor</th><th>Status</th><th>Liberação</th><th>Validação</th><th>Dias</th><th>Prazo</th><th>Semestre</th><th>Evidência de avaliação</th><th>Avaliador</th><th>Data do formulário</th><th>Conceito final</th><th>Tipo de avaliação</th><th>Matriz da avaliação</th><th>Origem da matriz</th></tr></thead>
+              <thead><tr><th>Título</th><th>Unidade/Material</th><th>Bloco</th><th>Matriz</th><th>Gestor</th><th>Revisor</th><th>Status</th><th>Liberação</th><th>Validação</th><th>Dias</th><th>Prazo</th><th>Semestre</th><th>Evidência de avaliação</th><th>Avaliador</th><th>Data do formulário</th><th>Conceito final</th><th>Tipo de avaliação</th><th>Matriz da avaliação</th><th>Origem da matriz</th><th>ID formulário Monday</th><th>Coerência temporal</th><th>ID material Monday</th></tr></thead>
               <tbody id="tbodyDiasValidacao"></tbody>
             </table>
           </div>
         </div>
+<section class="chart-card" style="margin-top:24px"><h2>Produtividade histórica dos avaliadores</h2><p>Filtros independentes do monitoramento de materiais. Formulários não equivalem a materiais validados.</p><div class="dias-controls"><label>De<input type="date" id="prodIni"></label><label>Até<input type="date" id="prodFim"></label><label>Avaliador<select id="prodAv"><option value="">Todos</option></select></label><label>Semestre<select id="prodSem"><option value="">Todos</option></select></label><label>Matriz<select id="prodMat"><option value="">Todos</option></select></label><label>Categoria<select id="prodCat"><option value="">Todos</option></select></label><label>Tipo<select id="prodTipo"><option value="">Todos</option></select></label><label>Conceito<select id="prodCon"><option value="">Todos</option></select></label><label>Evolução<select id="prodAgrupar"><option value="mes">Mensal</option><option value="semana">Semanal (segunda)</option><option value="dia">Diária</option></select></label><button id="prodExport" type="button" disabled>Exportar produtividade</button></div><p id="prodStatus" role="status"></p><section class="mini-kpis four"><article class="mini-kpi"><span>Formulários operacionais</span><strong id="prodTotal">—</strong></article><article class="mini-kpi"><span>Com conceito final</span><strong id="prodCom">—</strong></article><article class="mini-kpi"><span>Sem conceito final</span><strong id="prodSemCon">—</strong></article><article class="mini-kpi"><span>Avaliadores</span><strong id="prodPessoas">—</strong></article><article class="mini-kpi"><span>IDs de materiais distintos</span><strong id="prodMateriais">—</strong></article></section><h3>Evolução dos formulários</h3><div id="prodGrafico" class="chart" style="height:320px"></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Avaliador</th><th>Formulários</th><th>Com conceito</th><th>Sem conceito</th><th>Materiais distintos</th><th>Validação</th><th>Revalidação</th></tr></thead><tbody id="prodTabela"></tbody></table></div></section>
       </section>
 
       <!-- =============================================
@@ -1652,7 +1653,7 @@
   <script defer src="js/paginas.js?v=20261019-v25-46-68-chegada-historico"></script>
 
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script defer src="js/indicadores.js?v=20261127-dias-3"></script>
+  <script defer src="js/indicadores.js?v=20261127-dias-4"></script>
 
   <script defer src="js/resultados.js?v=20260901-v20-ordenacao-colunas"></script>
 
