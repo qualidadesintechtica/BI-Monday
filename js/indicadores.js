@@ -125,7 +125,17 @@
     const base=[...new Map((formulariosDias||[]).filter(r=>r.contabilizar_produtividade===true).map(r=>[String(r.monday_item_id),r])).values()];
     const dims={prodAv:'avaliador_padronizado',prodSem:'semestre_oferta',prodMat:'matriz_oferta_padronizada',prodCat:'categoria_material',prodTipo:'formulario_avaliacao',prodCon:'conceito_final'};
     const val=(r,k)=>texto(r[k],'Não informado');
-    for(const [id,k] of Object.entries(dims)){const e=el(id),old=e.value;e.replaceChildren(new Option('Todos',''),...[...new Set(base.map(r=>val(r,k)))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(v=>new Option(v,v)));e.value=[...e.options].some(o=>o.value===old)?old:'';e.onchange=renderProd;}
+    for(const [id,k] of Object.entries(dims)){
+      const e=el(id),old=e.value;
+      const values=['',...[...new Set(base.map(r=>val(r,k)))].sort((a,b)=>a.localeCompare(b,'pt-BR'))];
+      if(JSON.stringify(Array.from(e.options,o=>o.value))!==JSON.stringify(values)){
+        e.replaceChildren(...values.map(v=>new Option(v||'Todos',v)));
+        e.value=values.includes(old)?old:'';
+      }
+      e.onchange=()=>renderProd();
+    }
+    el('prodAplicar').onclick=()=>renderProd();
+    el('prodLimpar').onclick=()=>{for(const id of [...Object.keys(dims),'prodIni','prodFim'])el(id).value='';el('prodAgrupar').value='mes';renderProd();};
     const ini=el('prodIni').value,fim=el('prodFim').value;
     const rows=base.filter(r=>{const n=diaCivil(r.data_avaliacao||r.data_avaliacao_hora),d=n===null?'':new Date(n).toISOString().slice(0,10);return (!ini||d&&d>=ini)&&(!fim||d&&d<=fim)&&Object.entries(dims).every(([id,k])=>!el(id).value||val(r,k)===el(id).value);});
     const count=r=>new Set(r.map(x=>String(x.validacao_material_item_id??'')).filter(Boolean)).size;
@@ -138,7 +148,7 @@
     el('prodTabela').innerHTML=resumo.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="7">Sem registros nesta visão.</td></tr>';
     const meses=new Map();for(const r of rows){const n=diaCivil(r.data_avaliacao||r.data_avaliacao_hora);if(n===null)continue;const d=new Date(n).toISOString().slice(0,10),k=el('prodAgrupar').value==='dia'?d:el('prodAgrupar').value==='semana'?new Date(n-((new Date(n).getUTCDay()+6)%7)*86400000).toISOString().slice(0,10):d.slice(0,7);meses.set(k,(meses.get(k)||0)+1);}
     const serie=[...meses].sort();chartProd=initChart('prodGrafico',chartProd);chartProd?.setOption({tooltip:{trigger:'axis'},grid:{left:50,right:25,bottom:65},xAxis:{type:'category',data:serie.map(r=>r[0]),axisLabel:{rotate:35}},yAxis:{type:'value',minInterval:1},series:[{type:'bar',data:serie.map(r=>r[1]),itemStyle:{color:'#64037e'}}]});
-    for(const id of ['prodIni','prodFim','prodAgrupar'])el(id).onchange=renderProd;
+    for(const id of ['prodIni','prodFim','prodAgrupar'])el(id).onchange=()=>renderProd();
     el('prodExport').disabled=!formulariosDias||!rows.length;el('prodExport').onclick=()=>{if(!window.XLSX){alert('Biblioteca Excel indisponível. Recarregue a página.');return;}const wb=XLSX.utils.book_new();const add=(name,data)=>{const ws=XLSX.utils.aoa_to_sheet(data);ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,name);};add('Resumo',[['Avaliador','Formulários','Com conceito','Sem conceito','IDs materiais distintos','Validação','Revalidação'],...resumo]);add('Formulários',[['ID formulário Monday','ID material Monday','Avaliador original','Avaliador padronizado','Data','Semestre','Matriz','Origem matriz','Categoria','Tipo','Conceito','Situação cadastro'],...rows.map(r=>[String(r.monday_item_id),String(r.validacao_material_item_id??''),r.avaliador,r.avaliador_padronizado,dataBR(r.data_avaliacao||r.data_avaliacao_hora),r.semestre_oferta,r.matriz_oferta_padronizada,r.origem_matriz_oferta,r.categoria_material,r.formulario_avaliacao,r.conceito_final,r.situacao_cadastro_avaliador])]);XLSX.writeFile(wb,'produtividade-nq.xlsx');};
   }
 
