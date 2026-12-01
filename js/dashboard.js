@@ -378,6 +378,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   // ============================================================
 
   const titulosPaginas = {
+    priorizacao: "Priorização diária",
 
     planejamento: "Planejamento",
 
@@ -571,6 +572,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   async function atualizarTela() {
     const pagina = paginaAtual, versao = ++versaoRender;
     if (pagina === 'planejamento') return;
+    if (pagina === 'priorizacao') { await window.biPriorizacao.abrir(); return; }
     mostrarCargaPagina(pagina, 'Carregando dados desta aba…');
     const preparacaoCert = pagina === 'certificados' && window.prepararCertificados
       ? window.prepararCertificados().then(() => null, error => error) : Promise.resolve(null);
@@ -752,7 +754,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       );
 
 
-    const paginaUc = ["indicadores-uc", "planejamento", "equipe"].includes(nome);
+    const paginaUc = ["indicadores-uc", "planejamento", "equipe", "priorizacao"].includes(nome);
 
 
     filtrosGlobais
