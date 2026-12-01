@@ -1,0 +1,210 @@
+{
+  "versao": "2026-10-01",
+  "fonte": "Formulário - Acompanhamento NQ x Revisor_com e-mail(2).xlsx",
+  "total_revisores": 50,
+  "com_email": 48,
+  "sem_email": 2,
+  "padronizacao_nomes": "CAIXA ALTA",
+  "revisores": [
+    {
+      "nome": "AMANDIO LUIS BARBOSA FURTADO",
+      "email": "amandio.furtado@ulife.com.br"
+    },
+    {
+      "nome": "ANA ALICE MIRANDA DUARTE",
+      "email": "ana.alice@ulife.com.br"
+    },
+    {
+      "nome": "BRUNO PEREZ FELIX",
+      "email": "bruno.felix@ulife.com.br"
+    },
+    {
+      "nome": "CAROLINE MENDES FERREIRA",
+      "email": "caroline.mendes@ulife.com.br"
+    },
+    {
+      "nome": "CRISTIANE RIBEIRO PEREIRA BASTOS",
+      "email": "cristiane.r.bastos@ulife.com.br"
+    },
+    {
+      "nome": "DEMETRIUS DE CASTRO DO AMARAL",
+      "email": "demetrius.amaral@ulife.com.br"
+    },
+    {
+      "nome": "ERIVELTON XAVIER DE LIMA",
+      "email": "erivelton.lima@ulife.com.br"
+    },
+    {
+      "nome": "FABIO DA SILVA SANTOS",
+      "email": "fabio.s.santos@ulife.com.br"
+    },
+    {
+      "nome": "FERNANDA MENDES DE VUONO SANTOS",
+      "email": "fernanda.vuono@ulife.com.br"
+    },
+    {
+      "nome": "FLAVIA ELAINE ALIOTTI RODRIGUES NOGUEIRA",
+      "email": "flavia.aliotti@ulife.com.br"
+    },
+    {
+      "nome": "FRANCISCO JOSE RODRIGUES DA SILVA JUNIOR",
+      "email": "francisco.j.junior@ulife.com.br"
+    },
+    {
+      "nome": "GABRIELA REZENDE YANAGIHARA",
+      "email": "gabriela.yanagihara@ulife.com.br"
+    },
+    {
+      "nome": "GILMARA CAMARGO DE FREITAS",
+      "email": "gilmara.freitas@ulife.com.br"
+    },
+    {
+      "nome": "GIOVANNI GROPELLO SANDOVAL",
+      "email": "giovanni.sandoval@ulife.com.br"
+    },
+    {
+      "nome": "IPOJUCAN PEREIRA DA SILVA",
+      "email": "ipojucan.silva@ulife.com.br"
+    },
+    {
+      "nome": "ITACIO QUEIROZ DE MELLO PADILHA",
+      "email": "itacio.padilha@ulife.com.br"
+    },
+    {
+      "nome": "LUCIANA FREIRE MURGEL",
+      "email": "luciana.murgel@ulife.com.br"
+    },
+    {
+      "nome": "MARCELLA DE AVELAR SAMPAIO",
+      "email": "marcella.lagden@ulife.com.br"
+    },
+    {
+      "nome": "MARCUS ANDRE FERREIRA AS",
+      "email": "marcus.sa@ulife.com.br"
+    },
+    {
+      "nome": "MAYARA KELLY MARTINS DE MEDEIROS DIAS",
+      "email": "mayara.kelly@ulife.com.br"
+    },
+    {
+      "nome": "MOISES CONDE SILVA DE OLIVEIRA",
+      "email": "moises.conde@ulife.com.br"
+    },
+    {
+      "nome": "PATRICIA CAMPOS KICKINGER",
+      "email": "patricia.kickinger@ulife.com.br"
+    },
+    {
+      "nome": "PRISCILA BORGES DE MORAIS",
+      "email": "priscila.morais@ulife.com.br"
+    },
+    {
+      "nome": "RAQUEL SENNA TELHADO",
+      "email": "raquel.telhado@ulife.com.br"
+    },
+    {
+      "nome": "RICARDO JOSE BRANDAO VELLOSO",
+      "email": "ricardo.velloso@ulife.com.br"
+    },
+    {
+      "nome": "ROSANNE AZEVEDO DE ALBUQUERQUE",
+      "email": "rosanne.albuquerque@ulife.com.br"
+    },
+    {
+      "nome": "SERGIO LUIS IGNACIO DE OLIVEIRA",
+      "email": "prof.sergioignacio@ulife.com.br"
+    },
+    {
+      "nome": "SERGIO SAMPAIO SPINOLA",
+      "email": "sergio.spinola@ulife.com.br"
+    },
+    {
+      "nome": "STEFANE MARIA DE LIMA CAMPOS",
+      "email": "stefane.campos@ulife.com.br"
+    },
+    {
+      "nome": "TANIA BARBOSA TOMAZ",
+      "email": "tania.tomaz@ulife.com.br"
+    },
+    {
+      "nome": "TATIANA DE ANDRADE SPINOLA",
+      "email": "tatiana.spinola@ulife.com.br"
+    },
+    {
+      "nome": "TITO LIVIO CAVALCANTI RAMALHO",
+      "email": "tito.ramalho@ulife.com.br"
+    },
+    {
+      "nome": "VICENTE CELESTE DE OLIVEIRA JUNIOR",
+      "email": "vicente.celeste@ulife.com.br"
+    },
+    {
+      "nome": "VINICIUS CARLOS DE OLIVEIRA",
+      "email": "vinicius.c.oliveira@ulife.com.br"
+    },
+    {
+      "nome": "ADRIANO RODRIGUES TEIXEIRA",
+      "email": "adriano.teixeira@ulife.com.br"
+    },
+    {
+      "nome": "ALEXIA SOARES MONTINGELLI LOPES",
+      "email": "alexia.lopes@ulife.com.br"
+    },
+    {
+      "nome": "ANTONIO DA CONCEICAO MENESES JUNIOR",
+      "email": "antonio.meneses@ulife.com.br"
+    },
+    {
+      "nome": "CARLOS PEREIRA MARTINS",
+      "email": "carlos.p.martins@ulife.com.br"
+    },
+    {
+      "nome": "DANIEL LIRA DIAS",
+      "email": "daniel.lira@ulife.com.br"
+    },
+    {
+      "nome": "EVELYNE LOPES FERREIRA",
+      "email": "evelyne.ferreira@ulife.com.br"
+    },
+    {
+      "nome": "FLAVIA DE JESUS NEIVA SAMPAIO",
+      "email": "flavia.sampaio@ulife.com.br"
+    },
+    {
+      "nome": "GIULIANO PEREIRA DE BARROS",
+      "email": "giuliano.barros@ulife.com.br"
+    },
+    {
+      "nome": "GIULIANO RICHARDS RIBEIRO",
+      "email": "giuliano.ribeiro@ulife.com.br"
+    },
+    {
+      "nome": "JUAREZ DE QUADROS BARBOSA JUNIOR",
+      "email": "juarez.barbosa@ulife.com.br"
+    },
+    {
+      "nome": "MARCELO LABRE DE MEDEIROS",
+      "email": "marcelo.labre@ulife.com.br"
+    },
+    {
+      "nome": "MARCILENE PEREIRA DA SILVA",
+      "email": "marcilene.pereira@ulife.com.br"
+    },
+    {
+      "nome": "NILMAR FRANCISCO DA SILVA SANTOS",
+      "email": "nilmar.santos@ulife.com.br"
+    },
+    {
+      "nome": "SAMANTHA ORQUELITA DE OLIVEIRA BORGES",
+      "email": "samantha.borges@ulife.com.br"
+    },
+    {
+      "nome": "SUELLEN FONSECA SANTOS",
+      "email": ""
+    },
+    {
+      "nome": "MARCOS DONIZETE",
+      "email": ""
+    }
+  ]
+}

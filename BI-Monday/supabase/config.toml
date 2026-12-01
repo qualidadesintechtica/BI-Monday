@@ -1,0 +1,21 @@
+[functions.sincronizar-projetos-qualidade]
+verify_jwt = true
+
+[functions.enviar-certificado]
+verify_jwt = false
+
+[functions.monday-revisores]
+verify_jwt = false
+
+[functions.certificados-fila-status]
+verify_jwt = false
+
+[functions.processar-certificados]
+verify_jwt = false
+
+# O token específico do PDF protege somente este endpoint de evidências.
+[functions.pq-evidencia-publica]
+verify_jwt = false
+
+[functions.sync-atuacao-validadores]
+verify_jwt = true

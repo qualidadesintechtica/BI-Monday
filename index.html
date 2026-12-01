@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="css/planejamento.css?v=20261023-v25-46-72-atividades">
 <style>
 #viewDiasValidacao .dias-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end} #viewDiasValidacao .dias-controls label{display:grid;gap:5px;font-size:14px} #viewDiasValidacao .dias-controls :is(input,select,button){border:1px solid #ded4e8;border-radius:10px;padding:10px;background:white;color:#2d1553;font:inherit} #viewDiasValidacao .dias-controls button{background:#64037e;color:white;cursor:pointer} #diasPrazo{width:90px} #diasAte7{color:#16803c} #diasAcima15{color:#b42318} #diasSemData{color:#9a6700} #viewDiasValidacao td:first-child,#viewDiasValidacao th:first-child{position:sticky;left:0;background:#fff;z-index:1;min-width:180px} #viewDiasValidacao th:first-child{background:#f3eef8;z-index:3} #viewDiasValidacao td{vertical-align:top} #diasFonteStatus,#diasResumo{padding:12px; font-size:14px} </style>
-<link rel="stylesheet" href="css/priorizacao.css?v=20261201">
+<link rel="stylesheet" href="css/priorizacao.css?v=20261201v2">
 </head>
 
 
@@ -342,7 +342,7 @@
 <section class="page-view" data-page="priorizacao" id="viewPriorizacao">
 <h2>Priorização diária de materiais</h2><p id="pr-status" role="status" aria-live="polite"></p>
 <div class="pr-controls"><label>Data <input type="date" id="pr-data"></label><label>Início do histórico <input type="date" id="pr-inicio"></label><button id="pr-refresh">Atualizar</button><button id="pr-draft" hidden>Gerar rascunho</button><button id="pr-publish" hidden>Publicar prioridades</button><button id="pr-export" hidden>Exportar Excel</button></div>
-<div id="pr-tabs" class="pr-controls"></div><div id="pr-summary"></div><div id="pr-filters" class="pr-controls"></div><div id="pr-meta" class="pr-controls" hidden></div><div class="pr-scroll"><table id="pr-table"></table></div>
+<div id="pr-daily" class="pr-controls" hidden></div><div id="pr-tabs" class="pr-controls"></div><div id="pr-summary"></div><div id="pr-filters" class="pr-controls"></div><div id="pr-meta" class="pr-controls" hidden></div><div class="pr-scroll"><table id="pr-table"></table></div>
 </section>
       <section id="viewPlanejamento" class="page-view plan-page" data-page="planejamento">
         <div class="plan-hero"><div><small>Gestão do processo</small><h2>Tarefas do processo</h2><p>Organize tarefas com responsáveis, prazos e passos vinculados ao BI. Entregas pendentes recebem um aviso quando faltam 5 dias ou menos.</p></div>
@@ -1676,7 +1676,7 @@
   <script defer src="js/planejamento-qualidade.js?v=20261009-v25-46-64-status-persistente"></script>
   <script defer src="js/planejamento-atividades-core.js?v=20261023-v25-46-72-atividades"></script>
   <script defer src="js/planejamento.js?v=20261023-v25-46-72-atividades"></script>
-  <script defer src="js/priorizacao.js?v=20261201"></script>
+  <script defer src="js/priorizacao.js?v=20261201v2"></script>
   <script defer src="js/dashboard.js?v=20261022-v25-46-71-equipe"></script>
 
 
