@@ -1,0 +1,1 @@
+V3: atualização de interface e exportação. Não exige SQL adicional. Ordem acumulada apenas na apresentação do rascunho; publicação permanece com RPC V2. Conferências agrupadas por ID UA; sem ID preservadas. Excel com autofiltro e largura, sem garantia de estilos ou congelamento na biblioteca atual. Bloqueio adicional no servidor e homologação pendentes. Nenhuma escrita na Monday.
