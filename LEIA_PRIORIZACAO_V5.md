@@ -1,0 +1,5 @@
+# Priorização V5 — 02/12/2026
+Base: pasta externa do ZIP enviado, interface V3 (a pasta interna tinha V2).
+Substituir index.html, js/priorizacao.js e css/priorizacao.css no diretório publicado. Não executar migrations antigas. Nenhuma mudança de banco ou Monday.
+Indicadores usam nq_priorizacao_indicadores com período selecionado; histórico usa nq_priorizacao_historico. Estoque é atual, não histórico. Cumprimento agrupa coortes por dia; não somar como materiais únicos. Produtividade contém apenas revisores com atividade e não tem dimensões de gestor/matriz. Cards representam o escopo retornado e não os filtros locais da tabela. Excel geral inclui todas as linhas carregadas, não apenas as filtradas. Revisores mantêm consulta individual sem exportação geral.
+Validação local: sintaxe JavaScript. Homologar no navegador com administrador e revisor, comparar dados com SQL, testar exportação, datas e publicação antes de uso operacional. Pendências cadastrais e monitoramento do job continuam abertas.

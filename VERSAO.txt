@@ -15,3 +15,5 @@ Publicar a pasta BI-Monday completa no site existente e pressionar Ctrl + F5.
 Consultar LEIA_PAINEL_ATIVIDADES.md para uso, instalação e regras de contagem.
 84 verificações locais com dados simulados: regras e simulação DOM concluídas.
 Publicação e conferência no BI em produção ainda pendentes.
+
+Atualização Priorização V5 — 2026-12-02. Ver LEIA_PRIORIZACAO_V5.md.
