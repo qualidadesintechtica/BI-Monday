@@ -126,11 +126,13 @@
       const previous = matches.length===1 ? matches[0] : {};
       const extra = field => unique(group.map(row=>row[field]));
       const statuses = extra('vinculo_ref');
+      const dates = extra('data_desligamento');
       return {
         ...previous,
         ...base,
         uc:filled(base.uc)?base.uc:'',
         vinculo_ref:statuses.length===1?statuses[0]:'',
+        data_desligamento:dates.length>1?null:dates[0]||previous.data_desligamento,
         origens:extra('origem'),
         atuacoes:[],
         _published:true,
@@ -179,7 +181,7 @@
     if (field || row.length) matrix.push([...row,field]);
     return matrix;
   }
-  function parseReference(matrix) {
+  function parseReference(matrix,date1904=false) {
     const headers = {
       docente:'docente validador', email:'e-mail institucional', ies:'ies de vinculo',
       origem:'origem', vinculo_ref:'vinculo ativo', formacao:'area de formacao',
@@ -194,7 +196,9 @@
       if (index<0 || index!==columns.lastIndexOf(label)) throw new Error('Confira a coluna '+label+' no modelo Banco.');
       return [field,index];
     });
-    const records = [], skipped = [];
+    const dateIndex = columns.indexOf('data de desligamento');
+    if (dateIndex!==columns.lastIndexOf('data de desligamento')) throw new Error('A coluna Data de desligamento está duplicada.');
+    const records = [], skipped = [], invalidDates = [];
     matrix.slice(header+1).forEach((row, offset)=>{
       if (!row.some(C.present)) return;
       const record = Object.fromEntries(indexes.map(([field,i])=>[field,C.text(row[i])]));
@@ -203,11 +207,18 @@
       if (!filled(record.uc)) record.uc = '—';
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(record.email) || !record.docente || !record.ies || !/^\d{4}\.\d+$/.test(record.semestre)) {
         skipped.push(header+offset+2);
-      } else records.push(record);
+        return;
+      }
+      const rawDate = row[dateIndex];
+      if (filled(rawDate)&&C.norm(rawDate)!=='externo') {
+        try { record.data_desligamento = C.dateISO(rawDate,date1904); }
+        catch { invalidDates.push(header+offset+2); }
+      }
+      records.push(record);
     });
     if (!records.length) throw new Error('Nenhuma linha da referência tem docente, e-mail, IES e semestre válidos.');
     if (records.length>10000) throw new Error('Limite de 10.000 linhas por referência.');
-    return {rows:records,skipped};
+    return {rows:records,skipped,invalidDates};
   }
   return {statusLabels,filterFields,values,options,filter,indexReference,expandRows,publishedRows,bankStats,csvMatrix,parseReference,status,unique};
 });

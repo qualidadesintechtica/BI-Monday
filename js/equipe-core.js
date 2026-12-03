@@ -9,6 +9,7 @@
   const email = value => text(value).toLowerCase();
   const present = value => value !== null && value !== undefined && String(value).trim() !== '';
   const today = () => new Intl.DateTimeFormat('en-CA', {timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const dayMs = 86_400_000;
   function dateISO(value, date1904 = false) {
     if (!present(value)) return null;
     let s;
@@ -37,7 +38,25 @@
   }
   function elapsed(row, reference=today()) {
     if (!row.data_desligamento || row.data_desligamento > reference) return null;
-    return Math.round((Date.parse(reference+'T00:00:00Z')-Date.parse(row.data_desligamento+'T00:00:00Z'))/86400000);
+    const days = (Date.parse(reference+'T00:00:00Z')-Date.parse(row.data_desligamento+'T00:00:00Z'))/dayMs;
+    return Number.isFinite(days) ? Math.round(days) : null;
+  }
+  function calendarElapsed(row, reference=today()) {
+    const totalDays = elapsed(row, reference);
+    if (totalDays===null) return null;
+    const start = new Date(row.data_desligamento+'T00:00:00Z');
+    const end = new Date(reference+'T00:00:00Z');
+    function monthAnniversary(offset) {
+      const month = start.getUTCMonth()+offset, year = start.getUTCFullYear();
+      const lastDay = new Date(Date.UTC(year,month+1,0)).getUTCDate();
+      return Date.UTC(year,month,Math.min(start.getUTCDate(),lastDay));
+    }
+    let months = (end.getUTCFullYear()-start.getUTCFullYear())*12+end.getUTCMonth()-start.getUTCMonth();
+    if (monthAnniversary(months)>end.getTime()) months--;
+    return {
+      years:Math.floor(months/12), months:months%12,
+      days:Math.round((end.getTime()-monthAnniversary(months))/dayMs), totalDays
+    };
   }
   function safeURL(value) {
     try { const u=new URL(text(value)); return ['http:','https:'].includes(u.protocol) ? u.href : null; } catch { return null; }
@@ -128,5 +147,5 @@
       departed:new Set(rows.filter(r=>state(r,reference)==='desligado').map(r=>r.email)).size,
       evaluated:new Set(rows.filter(r=>r.atuacoes?r.atuacoes.length>0:present(r.avaliacao)).map(r=>r.email)).size};
   }
-  return {text,norm,email,present,today,dateISO,active,state,elapsed,safeURL,mapping,parseRows,filter,stats};
+  return {text,norm,email,present,today,dateISO,active,state,elapsed,calendarElapsed,safeURL,mapping,parseRows,filter,stats};
 });

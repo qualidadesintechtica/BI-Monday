@@ -146,21 +146,23 @@
   }
 
   function bankRow(row, reference){
-    const status=B.status(row,reference), days=C.elapsed(row,reference);
+    const status=B.status(row,reference), elapsed=C.calendarElapsed(row,reference);
     const note=state.manual.get(String(row.vinculo_id))?.nota;
     const lattes=C.safeURL(row.lattes);
     const canEdit=state.manualReady&&row.semestre==='2026.2'&&
       state.sourceReady&&!row.atuacoes.length&&/^\d+$/.test(String(row.vinculo_id));
     const manual=canEdit?`<div class="eq-manual"><label>${row._sharedNote?"Nota do vínculo agrupado":"Nota manual"} (0–10)<input type="number" min="0" max="10" step="0.01" value="${esc(note??'')}"></label> <button type="button" data-eq-save="${esc(row.vinculo_id)}">Salvar</button></div>`:
       note!=null?`<div class="eq-muted">${row._sharedNote?'Nota do vínculo agrupado':'Nota manual'} · ${rating(note)}</div>`:'';
-    const dayText=days!==null?`${days} dias${days>547?' · acima de 547':''}`:status==='agendado'?'Agendado':'';
+    const duration=elapsed?
+      `<span title="${elapsed.totalDays} dias corridos">${elapsed.years} ${elapsed.years===1?'ano':'anos'}, ${elapsed.months} ${elapsed.months===1?'mês':'meses'} e ${elapsed.days} ${elapsed.days===1?'dia':'dias'}</span>`:
+      row.data_desligamento>reference?'Agendado':'—';
     const feedback=B.unique([row.comentarios,...(row._reference?.comentarios||[])]);
     const details=row.atuacoes.length?`<details><summary>Comentários da atuação (Monday)</summary>${comments(row.atuacoes)}</details>`:'';
     const data=[
       `<strong>${cell(row.docente)}</strong>`+(row._catalog20261?`<div class="eq-muted">Catálogo Monday${row._conteudista?` · Conteudista: ${cell(row._conteudista)}`:''}</div>`:''),
       cell(row.uc),cell(row.semestre),cell(row.ies),cell(row.origens.join(' · ')),
       `<span class="eq-badge ${status}">${B.statusLabels[status]}</span>`,
-      cell(row.data_desligamento?date(row.data_desligamento):''),cell(dayText),
+      cell(row.data_desligamento?date(row.data_desligamento):''),duration,
       cell(row.email),cell(B.values(row,'formacao').join(' · ')),cell(B.values(row,'titulacao')[0]),
       lattes?`<a href="${esc(lattes)}" target="_blank" rel="noopener noreferrer">Abrir Lattes</a>`:'—',
       B.values(row,'avaliacao').map(cell).join('<br>')+manual,
@@ -279,7 +281,7 @@
       const sheet=state.workbook.Sheets[$('eqSheet').value],matrix=window.XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:true,blankrows:true});
       const origin=window.XLSX.utils.decode_range(sheet['!ref']||'A1').s;
       for(const [address,c] of Object.entries(sheet))if(c?.t==='e'){const p=window.XLSX.utils.decode_cell(address),i=p.r-origin.r,j=p.c-origin.c;if(matrix[i])matrix[i][j]=c.w||'#ERRO';}
-      if($('eqMode').value==='referencia'){previewReference(matrix);return;}
+      if($('eqMode').value==='referencia'){previewReference(matrix,!!state.workbook.Workbook?.WBProps?.date1904);return;}
       const atuacao=$('eqMode').value==='atuacao';
       const result=atuacao?A.parseExcel(matrix):C.parseRows(matrix,$('eqMode').value,!!state.workbook.Workbook?.WBProps?.date1904,state.rows);
       state.preview={...result,version:state.source?.versao??null};
@@ -293,21 +295,24 @@
       if(atuacao&&!state.sourceReady)message('eqImportErrors','Carregue as avaliações primeiro. Confira a instalação do SQL 27 e clique em Atualizar banco.',true);
     }catch(error){message('eqImportErrors',error.message,true);}
   }
-  function previewReference(matrix){
-    const result=B.parseReference(matrix);
+  function previewReference(matrix,date1904=false){
+    const result=B.parseReference(matrix,date1904);
     state.preview={...result,errors:[],version:state.reference?.versao};
     const plan=B.publishedRows(result.rows,[]);
     const stats=B.bankStats(plan);
     $('eqImportSummary').textContent=`${result.rows.length} linhas válidas · ${stats.people} docentes · ${stats.links} vínculos de UC e semestre · ${result.skipped.length} linhas ignoradas.`;
-    const titles=['Docente','IES','UC','Semestre','Origem','Avaliação NQ','Avaliação de Qualidade'];
-    const fields=['docente','ies','uc','semestre','origem','avaliacao','avaliacao_qualidade'];
-    const shown=result.rows.slice(0,50).map(row=>'<tr>'+fields.map(field=>'<td>'+cell(row[field])+'</td>').join('')+'</tr>');
+    const titles=['Docente','IES','UC','Semestre','Origem','Data de desligamento','Avaliação NQ','Avaliação de Qualidade'];
+    const shown=result.rows.slice(0,50).map(row=>{
+      const values=[row.docente,row.ies,row.uc,row.semestre,row.origem,date(row.data_desligamento),row.avaliacao,row.avaliacao_qualidade];
+      return '<tr>'+values.map(value=>'<td>'+cell(value)+'</td>').join('')+'</tr>';
+    });
     $('eqPreview').innerHTML='<table class="data-table eq-preview-table"><thead><tr>'+titles.map(title=>'<th>'+title+'</th>').join('')+'</tr></thead><tbody>'+shown.join('')+'</tbody></table>';
     $('eqPreviewNote').textContent=[
       result.rows.length>50?'Prévia das primeiras 50 linhas válidas.':'',
       stats.missingUC?`${stats.missingUC} registro(s) sem UC ou semestre serão exibidos na tabela.`:'',
       result.rows.length>plan.length?`${result.rows.length-plan.length} repetições serão consolidadas.`:'',
       result.skipped.length?'Linhas ignoradas por identificação inválida: '+result.skipped.join(', ')+'.':'',
+      result.invalidDates.length?'Datas de desligamento inválidas nas linhas '+result.invalidDates.join(', ')+'. Esses registros serão publicados com a data em branco.':'',
       state.reference?.arquivo?'Ao confirmar, esta planilha passa a ser a referência publicada.':''
     ].filter(Boolean).join(' ');
     $('eqCommit').disabled=state.saving||!state.reference;
@@ -377,7 +382,9 @@
           'Importação salva: '+data.docentes+' docentes, '+data.registros_processados+' registros e '+data.vinculos_atingidos+' vínculos atingidos.';
       $('eqPreview').innerHTML='';$('eqPreviewNote').textContent='';
     }catch(error){
-      message('eqImportErrors',(saved?'A importação foi salva. Clique em Atualizar banco para repetir a leitura. ':'')+failure(error,atuacao),true);
+      const needsDateMigration=reference&&error.message==='Linha da referência inválida.'&&state.preview?.rows.some(row=>row.data_desligamento);
+      const detail=needsDateMigration?'Aplique docs/30_BANCO_PROFESSORES_DATA_DESLIGAMENTO.sql no Supabase para importar a coluna Data de desligamento.':failure(error,atuacao);
+      message('eqImportErrors',(saved?'A importação foi salva. Clique em Atualizar banco para repetir a leitura. ':'')+detail,true);
     }finally{lockImport(false);}
   }
   function bind(){
