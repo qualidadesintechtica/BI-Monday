@@ -410,7 +410,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       "Ajustes",
 
     equipe:
-      "Equipe",
+      "Banco de Professores",
 
     "grafico-operacional":
       "Gráfico Operacional",

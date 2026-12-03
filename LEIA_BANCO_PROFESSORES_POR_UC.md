@@ -2,7 +2,7 @@
 
 ## Publicar a atualização
 
-1. No site existente, publique a pasta `BI-Monday` do pacote. Para atualizar apenas esta aba na versão Priorização V6, substitua `index.html`, `css/equipe.css`, `js/equipe.js` e acrescente `js/equipe-banco.js`, mantendo as pastas.
+1. No site existente, publique a pasta `BI-Monday` do pacote. Se a primeira versão de Banco de Professores por UC já estiver publicada, substitua `index.html` e `js/dashboard.js` para atualizar o título. Se o site estiver na Priorização V6, substitua também `css/equipe.css` e `js/equipe.js` e acrescente `js/equipe-banco.js`, mantendo as pastas.
 2. Para carregar os campos da planilha de referência, execute uma vez `docs/29_BANCO_PROFESSORES_REFERENCIA.sql` no SQL Editor do Supabase do BI. O script pressupõe que o cadastro institucional do SQL 26 já está instalado.
 3. No BI, abra **Banco de Professores → Importar planilha → Referência do Banco de Validadores**. Selecione o CSV ou Excel no modelo Banco, confira o total de correspondências e clique em **Confirmar importação**.
 

@@ -20,3 +20,4 @@ Atualização Priorização V5 — 2026-12-02. Ver LEIA_PRIORIZACAO_V5.md.
 
 Priorização V6 — 2026-12-03: indicadores de tempo e exportação. Ver LEIA_PRIORIZACAO_V6.md.
 Atualização Banco de Professores por UC — 2026-12-03. Ver LEIA_BANCO_PROFESSORES_POR_UC.md.
+Banco de Professores por UC V2 — título único no cabeçalho da página.
