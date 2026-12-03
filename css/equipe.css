@@ -16,6 +16,8 @@
 .eq-message{white-space:pre-wrap;font-size:14px;line-height:1.5;color:var(--purple);margin:12px 0}
 .eq-message[data-error=true]{color:#9c243d;background:#fff0f3;border:1px solid #efc6ce;border-radius:8px;padding:12px}
 .eq-muted{font-size:13px;color:var(--eq-muted);line-height:1.5}
+.eq-bank-source{gap:8px 16px;margin-bottom:14px}
+.eq-bank-source p{margin:0}
 #viewEquipe .data-table{font-size:13px;min-width:1850px}
 #viewEquipe .data-table th{white-space:nowrap}#viewEquipe .data-table td{min-width:120px;max-width:300px;overflow-wrap:anywhere;vertical-align:top;white-space:normal;line-height:1.45}
 #viewEquipe .data-table td:first-child{min-width:220px;position:sticky;left:0;background:#fff;z-index:1;font-weight:600}

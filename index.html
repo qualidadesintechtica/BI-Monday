@@ -24,7 +24,7 @@
 
   <link rel="stylesheet" href="css/dashboard.css?v=20261013-v25-46-67-abas">
   <link rel="stylesheet" href="css/operacao-historico.css?v=20261019-v25-46-68-chegada-historico">
-  <link rel="stylesheet" href="css/equipe.css?v=20261203-banco-ucs">
+  <link rel="stylesheet" href="css/equipe.css?v=20261203-banco-base-v3">
 
 
   
@@ -1549,10 +1549,16 @@
           <p>Cadastro dos docentes por unidade curricular e semestre de validação.</p>
           <button id="eqReload" type="button">Atualizar banco</button>
         </div>
+        <div class="eq-actions eq-bank-source">
+          <label id="eqBankSourceLabel" hidden>Base do banco
+            <select id="eqBankSource"><option value="planilha">Planilha publicada</option><option value="cadastro">Cadastro do BI</option></select>
+          </label>
+          <p id="eqBankInfo" class="eq-muted" role="status"></p>
+        </div>
         <section class="mini-kpis four">
           <article class="mini-kpi"><span>Docentes no filtro</span><strong id="eqPeople">0</strong></article>
           <article class="mini-kpi"><span>Vínculos de UC/semestre</span><strong id="eqLinks">0</strong></article>
-          <article class="mini-kpi"><span>Docentes com vínculo ativo</span><strong id="eqActive">0</strong></article>
+          <article class="mini-kpi"><span>Docentes com vínculo ativo informado</span><strong id="eqActive">0</strong></article>
           <article class="mini-kpi"><span>Docentes com desligamento</span><strong id="eqDeparted">0</strong></article>
         </section>
         <div id="eqMessage" class="eq-message" role="status" aria-live="polite"></div>
@@ -1583,7 +1589,7 @@
         </section>
         <div id="eqCount" class="table-counter" role="status" aria-live="polite">--</div>
         <section id="eqPanelCadastro" role="tabpanel" aria-labelledby="eqTabCadastro" data-eq-panel="cadastro">
-          <p class="eq-muted">Cada linha representa uma UC por docente, IES e semestre. UCs do catálogo Monday sem vínculo cadastrado aparecem com “Revisor não identificado”.</p>
+          <p id="eqBankDescription" class="eq-muted"></p>
           <div class="table-card"><div class="table-scroll" tabindex="0" role="region" aria-label="Cadastro e vínculos por unidade curricular"><table class="data-table eq-bank-table">
             <thead><tr><th scope="col">Docente validador</th><th scope="col">Unidade curricular</th><th scope="col">Semestre</th><th scope="col">IES de vínculo</th><th scope="col">Origem</th><th scope="col">Vínculo ativo</th><th scope="col">Data de desligamento</th><th scope="col">Tempo de desligamento</th><th scope="col">E-mail institucional</th><th scope="col">Área de formação</th><th scope="col">Titulação máxima</th><th scope="col">Lattes</th><th scope="col">Avaliação NQ</th><th scope="col">Avaliação de Qualidade em Experiência de Aprendizagem Digital</th><th scope="col">Comentários</th></tr></thead>
             <tbody id="eqBody"></tbody>
@@ -1599,13 +1605,13 @@
         <section id="eqPanelImportar" role="tabpanel" aria-labelledby="eqTabImportar" data-eq-panel="importar" hidden>
           <div class="eq-import">
             <h3>Atualizar o Banco de Professores</h3>
-            <p class="eq-muted">Confira a prévia antes de confirmar. Para usar o modelo Banco de Validadores desta versão, selecione “Referência do Banco de Validadores”. A referência complementa os vínculos identificados pelo conjunto docente, e-mail, IES, UC e semestre.</p>
+            <p class="eq-muted">Confira a prévia antes de confirmar.</p>
             <div class="eq-filter-grid">
               <label>Tipo de atualização<select id="eqMode"><option value="referencia">Referência do Banco de Validadores</option><option value="cadastro">Cadastro completo e vínculos</option><option value="desligamentos">Somente datas de desligamento</option><option value="atuacao">Avaliações — exportação da Monday</option></select></label>
               <label>Arquivo Excel ou CSV<input id="eqFile" type="file" accept=".xlsx,.xls,.csv"></label>
               <label id="eqSheetLabel">Aba da planilha<select id="eqSheet"><option value="">Selecione um arquivo</option></select></label>
             </div>
-            <p id="eqModeNote" class="eq-muted">Importe o CSV ou Excel no modelo Banco para acrescentar as informações da planilha à visualização.</p>
+            <p id="eqModeNote" class="eq-muted">A planilha publicada passa a alimentar a tabela e os indicadores do Banco de Professores.</p>
             <p id="eqReferenceInfo" class="eq-muted" role="status"></p>
             <p id="eqImportSummary" class="eq-message" role="status" aria-live="polite"></p>
             <div id="eqImportErrors" class="eq-message" role="alert"></div>
@@ -1641,8 +1647,8 @@
   <script defer src="js/recursos.js?v=20261013-v25-46-66-carregamento"></script>
   <script defer src="js/equipe-core.js?v=20261022-v25-46-71-equipe"></script>
   <script defer src="js/equipe-atuacao-core.js?v=20261022-v25-46-71-equipe"></script>
-  <script defer src="js/equipe-banco.js?v=20261203-banco-ucs"></script>
-  <script defer src="js/equipe.js?v=20261203-banco-ucs"></script>
+  <script defer src="js/equipe-banco.js?v=20261203-banco-base-v3"></script>
+  <script defer src="js/equipe.js?v=20261203-banco-base-v3"></script>
   <script defer src="js/config.js?v=20260918-v25-26-operacao-pesquisa-titulos"></script>
 
   <script defer src="js/supabase.js?v=20260901-v20-ordenacao-colunas"></script>

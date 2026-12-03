@@ -5,6 +5,7 @@
   'use strict';
   const originOptions = ['Campus', 'Conteudista', 'CURADOR', 'NQ', 'VPA Aprendizagem Digital'];
   const statusLabels = {ativo:'Sim',desligado:'Não',externo:'Externo',agendado:'Desligamento agendado','nao-informado':'Não informado'};
+  const sheetStatuses = new Map([['sim','ativo'],['nao','desligado'],['externo','externo']]);
   const noData = 'Não informado';
   const noRating = 'Sem dados de avaliação';
   const ratingFormat = new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:4});
@@ -26,6 +27,7 @@
   }
   function status(row, reference) {
     if (row._catalog20261) return 'nao-informado';
+    if (row._published) return sheetStatuses.get(row.vinculo_ref) || 'nao-informado';
     if (row.data_desligamento || row.vinculo_ativo === true) return C.state(row,reference);
     if (row.vinculo_ref === 'externo' || C.norm(row.ies)==='externo') return 'externo';
     if (row.vinculo_ativo === false || row.vinculo_ref === 'nao') return 'desligado';
@@ -87,7 +89,7 @@
       return C.norm(searchable.join(' ')).includes(query);
     });
   }
-  const key = row => JSON.stringify([C.email(row.email),C.norm(row.docente),C.norm(row.ies),C.norm(row.uc),C.text(row.semestre)]);
+  const key = row => JSON.stringify([C.email(row.email),C.norm(row.docente),C.norm(row.ies),filled(row.uc)?C.norm(row.uc):'',C.text(row.semestre)]);
   function indexReference(rows) {
     const index = new Map();
     for (const row of rows) {
@@ -114,6 +116,39 @@
         return result;
       });
     });
+  }
+  function publishedRows(records, cadastro) {
+    const grouped = indexReference(records);
+    const registered = indexReference(cadastro);
+    return [...grouped.entries()].map(([id, group])=>{
+      const [base] = group;
+      const matches = registered.get(id)||[];
+      const previous = matches.length===1 ? matches[0] : {};
+      const extra = field => unique(group.map(row=>row[field]));
+      const statuses = extra('vinculo_ref');
+      return {
+        ...previous,
+        ...base,
+        uc:filled(base.uc)?base.uc:'',
+        vinculo_ref:statuses.length===1?statuses[0]:'',
+        origens:extra('origem'),
+        atuacoes:[],
+        _published:true,
+        _sourceCount:group.length,
+        _reference:Object.fromEntries(['formacao','avaliacao','avaliacao_qualidade','comentarios'].map(field=>[field,extra(field)]))
+      };
+    });
+  }
+  function bankStats(rows, reference) {
+    const registered = rows.filter(row=>!row._catalog20261);
+    const countPeople = set => new Set(set.map(row=>C.email(row.email)).filter(Boolean)).size;
+    const links = registered.filter(row=>filled(row.uc)&&filled(row.semestre)).length;
+    const sourceCount = registered.reduce((sum,row)=>sum+(row._sourceCount||1),0);
+    return {
+      people:countPeople(registered), links, missingUC:registered.length-links, sourceCount,
+      active:countPeople(registered.filter(row=>status(row,reference)==='ativo')),
+      departed:countPeople(registered.filter(row=>status(row,reference)==='desligado'))
+    };
   }
   function csvMatrix(bytes) {
     let source;
@@ -144,7 +179,7 @@
     if (field || row.length) matrix.push([...row,field]);
     return matrix;
   }
-  function parseReference(matrix, rows) {
+  function parseReference(matrix) {
     const headers = {
       docente:'docente validador', email:'e-mail institucional', ies:'ies de vinculo',
       origem:'origem', vinculo_ref:'vinculo ativo', formacao:'area de formacao',
@@ -165,14 +200,14 @@
       const record = Object.fromEntries(indexes.map(([field,i])=>[field,C.text(row[i])]));
       record.email = C.email(record.email);
       record.vinculo_ref = C.norm(record.vinculo_ref);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(record.email) || !record.docente || !record.ies || !record.uc || !/^\d{4}\.\d+$/.test(record.semestre)) {
+      if (!filled(record.uc)) record.uc = '—';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(record.email) || !record.docente || !record.ies || !/^\d{4}\.\d+$/.test(record.semestre)) {
         skipped.push(header+offset+2);
       } else records.push(record);
     });
-    if (!records.length) throw new Error('Nenhuma linha da referência tem docente, e-mail, IES, UC e semestre válidos.');
+    if (!records.length) throw new Error('Nenhuma linha da referência tem docente, e-mail, IES e semestre válidos.');
     if (records.length>10000) throw new Error('Limite de 10.000 linhas por referência.');
-    const existing = new Set(rows.flatMap(row=>unitNames(row.uc).map(uc=>key({...row,uc}))));
-    return {rows:records,skipped,matched:records.filter(row=>existing.has(key(row))).length};
+    return {rows:records,skipped};
   }
-  return {statusLabels,filterFields,values,options,filter,indexReference,expandRows,csvMatrix,parseReference,status,unique};
+  return {statusLabels,filterFields,values,options,filter,indexReference,expandRows,publishedRows,bankStats,csvMatrix,parseReference,status,unique};
 });

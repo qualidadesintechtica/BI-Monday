@@ -5,7 +5,7 @@
   const cell=v=>esc(C.present(v)?v:'—'),date=v=>v?v.split('-').reverse().join('/'):'—';
   const rating=v=>v===null||v===undefined?'Não informada':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:4});
   const matchLabels={reconhecido:'Reconhecido automaticamente','sem-cadastro':'Sem cadastro correspondente',ambiguo:'Mais de um cadastro com este nome'};
-  const state={rows:[],source:null,responses:[],evaluated:[],enriched:[],catalog:[],sourceReady:false,loaded:false,pending:null,syncPending:null,lastAttempt:0,bound:false,tab:'cadastro',page:1,size:25,workbook:null,preview:null,file:null,saving:false,uc20261:[],manual:new Map(),manualReady:false,reference:null,csv:null};
+  const state={rows:[],source:null,responses:[],evaluated:[],planEvaluated:[],enriched:[],published:[],catalog:[],sourceReady:false,loaded:false,pending:null,syncPending:null,lastAttempt:0,bound:false,tab:'cadastro',page:1,size:25,workbook:null,preview:null,file:null,saving:false,uc20261:[],manual:new Map(),manualReady:false,reference:null,csv:null};
   const freshness=15*60*1000;
   function message(id,text,error=false){$(id).textContent=text;$(id).dataset.error=String(error);}
   function failure(error,source=false){
@@ -17,8 +17,14 @@
   function filters(){
     return {search:$('eqSearch').value,...Object.fromEntries(filterKeys.map(key=>[key,$('eqFilter_'+key).value]))};
   }
+  function usesPublished(){
+    return state.published.length>0&&$('eqBankSource').value!=='cadastro';
+  }
+  function bankRows(){
+    return usesPublished()?state.published:state.enriched;
+  }
   function populate(){
-    const rows=[...state.enriched,...state.catalog];
+    const rows=usesPublished()?state.published:[...state.enriched,...state.catalog];
     for(const key of B.filterFields){
       const el=$('eqFilter_'+key), selected=C.norm(el.value), options=B.options(rows,key);
       const all=key.startsWith('avaliacao')?'Todas':'Todos';
@@ -64,6 +70,25 @@
       return {...row,uc:source.uc,avaliacao:source.avaliacao??row.avaliacao,comentarios:source.comentarios??row.comentarios};
     });
   }
+  async function readCadastro(warnings){
+    const rows=[];
+    for(let start=0;;start+=1000){
+      const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),15000);
+      try{
+        const {data,error}=await window.biSupabase.from('vw_banco_professores_nq').select('*')
+          .order('email').order('vinculo_id').range(start,start+999).abortSignal(controller.signal);
+        if(error)throw error;
+        const batch=data||[];
+        rows.push(...batch);
+        if(batch.length<1000)break;
+      }finally{clearTimeout(timer);}
+    }
+    try{state.rows=await mergeCurrentUC(rows);}
+    catch(error){
+      state.rows=rows;
+      warnings.push('Consulta às UCs da fonte oficial indisponível. '+failure(error));
+    }
+  }
   async function readUC20261(){
     const all=[];let offset=0;while(true){const {data,error}=await window.biSupabase.from('bi_professores_uc_20261').select('*').order('uc').range(offset,offset+999);if(error)throw error;all.push(...(data||[]));if((data||[]).length<1000)break;offset+=1000;}state.uc20261=all;
   }
@@ -83,8 +108,15 @@
   }
   function reconcile(){
     state.evaluated=A.recognize(state.responses,state.rows);
-    state.enriched=B.expandRows(A.attach(state.rows,state.evaluated),B.indexReference(state.reference?.registros||[]));
+    const records=state.reference?.registros||[];
+    state.enriched=B.expandRows(A.attach(state.rows,state.evaluated),B.indexReference(records));
+    const plan=B.publishedRows(records,state.enriched);
+    state.planEvaluated=A.recognize(state.responses,plan);
+    state.published=A.attach(plan,state.planEvaluated).map(row=>({
+      ...row, atuacoes:row.atuacoes.filter(item=>A.norm(item.revisor)===A.norm(row.docente))
+    }));
     state.catalog=catalogRows();
+    $('eqBankSourceLabel').hidden=!state.published.length;
     populate();
   }
   function sourceInfo(){
@@ -105,7 +137,7 @@
       const fields=[row.docente,row.email,row.ies,row.uc,row.formacao,row.titulacao,row.semestre,...row.origens];
       profiles.set(email,(profiles.get(email)||'')+' '+fields.join(' '));
     }
-    return state.evaluated.filter(row=>{
+    return (usesPublished()?state.planEvaluated:state.evaluated).filter(row=>{
       if($('eqMatch').value&&row.reconhecimento!==$('eqMatch').value)return false;
       if(hasFilters&&(!row.email||!profiles.has(row.email)))return false;
       const searchable=[row.revisor,row.docente,row.avaliador,row.comentarios,profiles.get(row.email)];
@@ -140,19 +172,26 @@
 
   function render(){
     sourceInfo();
-    const f=filters(), reference=C.today();
-    const rows=B.filter(state.enriched,f,reference), catalog=B.filter(state.catalog,f,reference);
-    const evaluations=state.tab==='avaliacao'?evaluationRows(f,B.filter(state.enriched,{...f,search:''},reference)):[];
+    const f=state.tab==='importar'?{}:filters(), reference=C.today(), published=usesPublished();
+    const base=bankRows();
+    const rows=B.filter(base,f,reference), catalog=published?[]:B.filter(state.catalog,f,reference);
+    const evaluations=state.tab==='avaliacao'?evaluationRows(f,B.filter(base,{...f,search:''},reference)):[];
     const list=state.tab==='avaliacao'?evaluations:[...rows,...catalog];
     const pages=Math.max(1,Math.ceil(list.length/state.size));
     state.page=Math.max(1,Math.min(state.page,pages));
     $('eqSyncMonday').disabled=!state.sourceReady||!!state.syncPending;
-    const people=new Set(rows.map(r=>C.email(r.email))).size;
-    const countStatus=status=>new Set(rows.filter(r=>B.status(r,reference)===status).map(r=>C.email(r.email))).size;
-    for(const [id,value] of Object.entries({eqPeople:people,eqLinks:rows.length,eqActive:countStatus('ativo'),eqDeparted:countStatus('desligado')}))$(id).textContent=value;
+    const stats=B.bankStats(rows,reference);
+    for(const [id,value] of Object.entries({eqPeople:stats.people,eqLinks:stats.links,eqActive:stats.active,eqDeparted:stats.departed}))$(id).textContent=value.toLocaleString('pt-BR');
+    const repeats=stats.sourceCount-rows.length;
+    $('eqBankInfo').textContent=published?
+      `${state.reference.arquivo||'Planilha publicada'} · ${stats.sourceCount} linhas no recorte · ${rows.length} registros${repeats?` · ${repeats} repetições consolidadas`:''}`:
+      'Fonte dos indicadores e da tabela: cadastro do BI.';
+    $('eqBankDescription').textContent=published?
+      'Vínculos com UC e semestre preenchidos entram no total de vínculos. Situações de vínculo em branco aparecem como “Não informado”.':
+      'UCs do catálogo Monday sem vínculo cadastrado aparecem com “Revisor não identificado”.';
     const recognized=new Set(evaluations.filter(r=>r.email).map(r=>r.email)).size;
     $('eqCount').textContent=state.tab==='avaliacao'?`${evaluations.length} avaliação(ões) · ${recognized} docente(s) reconhecido(s) · ${evaluations.filter(r=>!r.email).length} sem vínculo automático`:
-      `${people} docente(s) · ${rows.length} vínculo(s) de UC e semestre${catalog.length?` · ${catalog.length} UC(s) sem revisor identificado`:''}`;
+      `${stats.people} docente(s) · ${stats.links} vínculo(s) de UC e semestre${stats.missingUC?` · ${stats.missingUC} registro(s) sem UC ou semestre`:''}${catalog.length?` · ${catalog.length} UC(s) sem revisor identificado`:''}`;
     const visible=list.slice((state.page-1)*state.size,state.page*state.size);
     if(state.tab==='cadastro'){
       $('eqBody').innerHTML=visible.map(row=>bankRow(row,reference)).join('')||'<tr><td colspan="15">Nenhum vínculo encontrado. Ajuste os filtros ou importe o cadastro.</td></tr>';
@@ -195,14 +234,11 @@
     if(state.loaded&&!force){render();if(!skipSync)await syncEvaluations();return;}
     message('eqMessage','Carregando o Banco de Professores…');$('eqReload').disabled=true;
     state.pending=(async()=>{
-      const rows=[];let start=0;
-      for(;;){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
-        try{const {data,error}=await window.biSupabase.from('vw_banco_professores_nq').select('*').order('email').order('vinculo_id').range(start,start+999).abortSignal(controller.signal);if(error)throw error;const batch=data||[];rows.push(...batch);if(batch.length<1000)break;start+=1000;}finally{clearTimeout(timer);}}
       const warnings=[];
       await Promise.all([
-        mergeCurrentUC(rows).then(official=>{state.rows=official;}).catch(error=>{
-          state.rows=rows;
-          warnings.push('Consulta às UCs da fonte oficial indisponível. '+failure(error));
+        readCadastro(warnings).catch(error=>{
+          state.rows=[];
+          warnings.push('Cadastro do BI indisponível. '+failure(error));
         }),
         readManual().catch(error=>{
           state.manualReady=false;
@@ -227,7 +263,7 @@
       reconcile();
       if(state.file)preview();
       render();
-      message('eqMessage',warnings.join('\n')||(rows.length?'Banco atualizado.':'Banco vazio. Importe o cadastro em Importar planilha.'),!!warnings.length);
+      message('eqMessage',warnings.join('\n')||(state.rows.length||state.published.length?'Banco atualizado.':'Banco vazio. Importe uma planilha.'),!!warnings.length);
     })().catch(error=>{state.loaded=false;state.rows=[];state.uc20261=[];reconcile();render();message('eqMessage',failure(error),true);throw error;}).finally(()=>{state.pending=null;$('eqReload').disabled=false;});
     await state.pending;if(!skipSync)await syncEvaluations();
   }
@@ -258,15 +294,19 @@
     }catch(error){message('eqImportErrors',error.message,true);}
   }
   function previewReference(matrix){
-    const result=B.parseReference(matrix,state.rows);
+    const result=B.parseReference(matrix);
     state.preview={...result,errors:[],version:state.reference?.versao};
-    $('eqImportSummary').textContent=result.rows.length+' linhas válidas · '+result.matched+' com vínculo no cadastro atual · '+result.skipped.length+' ignoradas.';
+    const plan=B.publishedRows(result.rows,[]);
+    const stats=B.bankStats(plan);
+    $('eqImportSummary').textContent=`${result.rows.length} linhas válidas · ${stats.people} docentes · ${stats.links} vínculos de UC e semestre · ${result.skipped.length} linhas ignoradas.`;
     const titles=['Docente','IES','UC','Semestre','Origem','Avaliação NQ','Avaliação de Qualidade'];
     const fields=['docente','ies','uc','semestre','origem','avaliacao','avaliacao_qualidade'];
     const shown=result.rows.slice(0,50).map(row=>'<tr>'+fields.map(field=>'<td>'+cell(row[field])+'</td>').join('')+'</tr>');
     $('eqPreview').innerHTML='<table class="data-table eq-preview-table"><thead><tr>'+titles.map(title=>'<th>'+title+'</th>').join('')+'</tr></thead><tbody>'+shown.join('')+'</tbody></table>';
     $('eqPreviewNote').textContent=[
       result.rows.length>50?'Prévia das primeiras 50 linhas válidas.':'',
+      stats.missingUC?`${stats.missingUC} registro(s) sem UC ou semestre serão exibidos na tabela.`:'',
+      result.rows.length>plan.length?`${result.rows.length-plan.length} repetições serão consolidadas.`:'',
       result.skipped.length?'Linhas ignoradas por identificação inválida: '+result.skipped.join(', ')+'.':'',
       state.reference?.arquivo?'Ao confirmar, esta planilha passa a ser a referência publicada.':''
     ].filter(Boolean).join(' ');
@@ -274,7 +314,7 @@
   }
   function modeNote(){
     const notes={
-      referencia:'Importe o CSV ou Excel no modelo Banco para acrescentar as informações da planilha à visualização.',
+      referencia:'A planilha publicada passa a alimentar a tabela e os indicadores do Banco de Professores.',
       cadastro:'Use a estrutura do cadastro completo. Campos vazios preservam avaliações e datas existentes.',
       desligamentos:'Inclua E-MAIL INSTITUCIONAL e DATA DE DESLIGAMENTO. Informe a IES para atualizar só aquela instituição. Datas vazias são ignoradas.',
       atuacao:'Use a exportação completa de Avaliação da Atuação na Validação. A importação substitui a última leitura das avaliações e preserva o histórico.'
@@ -328,6 +368,7 @@
       const rpc=reference?'bi_professores_publicar_referencia':atuacao?'bi_atuacao_publicar':'bi_validadores_importar';
       const {data,error}=await window.biSupabase.rpc(rpc,args);if(error)throw error;
       saved=true;
+      if(reference)$('eqBankSource').value='planilha';
       state.preview=null;state.file=null;state.csv=null;state.workbook=null;
       $('eqFile').value='';$('eqSheet').innerHTML='<option value="">Selecione um arquivo</option>';$('eqSheetLabel').hidden=false;
       state.lastAttempt=Date.now();await load(true,{skipSync:true});
@@ -343,6 +384,7 @@
     if(state.bound)return;state.bound=true;
     document.querySelectorAll('[data-eq-tab]').forEach(b=>{b.addEventListener('click',()=>tab(b.dataset.eqTab));b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const bs=[...document.querySelectorAll('[data-eq-tab]')],i=bs.indexOf(b),j=e.key==='Home'?0:e.key==='End'?bs.length-1:(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length;tab(bs[j].dataset.eqTab);bs[j].focus();});});
     $('eqReload').addEventListener('click',()=>load(true).catch(()=>{}));$('eqSyncMonday').addEventListener('click',()=>syncEvaluations(true));
+    $('eqBankSource').addEventListener('change',()=>{state.page=1;populate();render();});
     const update=()=>{state.page=1;render();};$('eqSearch').addEventListener('input',update);document.querySelectorAll('#eqFilters select').forEach(el=>el.addEventListener('change',update));
     $('eqReset').addEventListener('click',()=>{$('eqSearch').value='';document.querySelectorAll('#eqFilters select').forEach(el=>el.value='');update();});
     $('eqPrev').addEventListener('click',()=>{state.page--;render();});$('eqNext').addEventListener('click',()=>{state.page++;render();});
