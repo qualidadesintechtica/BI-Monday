@@ -24,7 +24,7 @@
 
   <link rel="stylesheet" href="css/dashboard.css?v=20261013-v25-46-67-abas">
   <link rel="stylesheet" href="css/operacao-historico.css?v=20261019-v25-46-68-chegada-historico">
-  <link rel="stylesheet" href="css/equipe.css?v=20261203-banco-base-v3">
+  <link rel="stylesheet" href="css/equipe.css?v=20261022-v25-46-71-equipe">
 
 
   
@@ -1546,19 +1546,16 @@
       ============================================== -->
       <section id="viewEquipe" class="page-view" data-page="equipe">
         <div class="section-heading">
-          <p>Cadastro dos docentes por unidade curricular e semestre de validação.</p>
+          <div>
+            <h2>Banco de Professores</h2>
+            <p>Cadastro dos docentes, vínculos institucionais e avaliações da atuação recebidas na Monday.</p>
+          </div>
           <button id="eqReload" type="button">Atualizar banco</button>
-        </div>
-        <div class="eq-actions eq-bank-source">
-          <label id="eqBankSourceLabel" hidden>Base do banco
-            <select id="eqBankSource"><option value="planilha">Planilha publicada</option><option value="cadastro">Cadastro do BI</option></select>
-          </label>
-          <p id="eqBankInfo" class="eq-muted" role="status"></p>
         </div>
         <section class="mini-kpis four">
           <article class="mini-kpi"><span>Docentes no filtro</span><strong id="eqPeople">0</strong></article>
           <article class="mini-kpi"><span>Vínculos de UC/semestre</span><strong id="eqLinks">0</strong></article>
-          <article class="mini-kpi"><span>Docentes com vínculo ativo informado</span><strong id="eqActive">0</strong></article>
+          <article class="mini-kpi"><span>Docentes com vínculo ativo</span><strong id="eqActive">0</strong></article>
           <article class="mini-kpi"><span>Docentes com desligamento</span><strong id="eqDeparted">0</strong></article>
         </section>
         <div id="eqMessage" class="eq-message" role="status" aria-live="polite"></div>
@@ -1567,31 +1564,29 @@
         <div class="eq-tabs" role="tablist" aria-label="Áreas do banco de professores">
           <button id="eqTabCadastro" type="button" role="tab" data-eq-tab="cadastro" aria-controls="eqPanelCadastro" aria-selected="true">Cadastro e vínculos</button>
           <button id="eqTabAvaliacao" type="button" role="tab" data-eq-tab="avaliacao" aria-controls="eqPanelAvaliacao" aria-selected="false" tabindex="-1">Avaliação da Atuação na Validação</button>
-          <button id="eqTabImportar" type="button" role="tab" data-eq-tab="importar" aria-controls="eqPanelImportar" aria-selected="false" tabindex="-1">Importar planilha</button>
+          <button id="eqTabImportar" type="button" role="tab" data-eq-tab="importar" aria-controls="eqPanelImportar" aria-selected="false" tabindex="-1">Importar Excel</button>
         </div>
         <section id="eqFilters" class="eq-filters" aria-labelledby="eqFiltersTitle">
           <h3 id="eqFiltersTitle">Pesquisa e filtros</h3>
           <div class="eq-filter-grid">
             <label class="eq-wide">Pesquisar docente, e-mail, UC ou formação<input id="eqSearch" type="search" placeholder="Digite um nome ou termo…"></label>
-            <label>IES de vínculo<select id="eqFilter_ies"><option value="">Todos</option></select></label>
-            <label>Origem<select id="eqFilter_origem"><option value="">Todos</option></select></label>
-            <label>Vínculo ativo<select id="eqFilter_status"><option value="">Todos</option><option value="ativo">Sim</option><option value="desligado">Não</option><option value="externo">Externo</option><option value="agendado">Desligamento agendado</option><option value="nao-informado">Não informado</option></select></label>
-            <label>Tempo de desligamento<select id="eqFilter_tempo"><option value="">Todos</option><option value="ate">Até 547 dias</option><option value="acima">Acima de 547 dias</option><option value="sem-data">Sem dias decorridos</option></select></label>
+            <label>É do NQ<select id="eqFilter_nq"><option value="">Todos</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+            <label>IES<select id="eqFilter_ies"><option value="">Todos</option></select></label>
+            <label>Vínculo<select id="eqFilter_status"><option value="">Todos</option><option value="ativo">Ativo</option><option value="desligado">Desligado</option><option value="agendado">Desligamento agendado</option><option value="nao-informado">Não informado</option></select></label>
             <label>Área de formação<select id="eqFilter_formacao"><option value="">Todos</option></select></label>
             <label>Titulação máxima<select id="eqFilter_titulacao"><option value="">Todos</option></select></label>
-            <label>Semestre<select id="eqFilter_semestre"><option value="">Todos</option></select></label>
-            <label>Avaliação NQ<select id="eqFilter_avaliacao"><option value="">Todas</option></select></label>
-            <label>Avaliação de Qualidade em Experiência de Aprendizagem Digital<select id="eqFilter_avaliacao_qualidade"><option value="">Todas</option></select></label>
+            <label>Semestre de validação<select id="eqFilter_semestre"><option value="">Todos</option></select></label>
+            <label>Avaliação da atuação<select id="eqFilter_avaliacao"><option value="">Todas</option><option value="com">Com avaliação</option><option value="sem">Sem avaliação</option></select></label>
             <label id="eqMatchLabel" hidden>Reconhecimento do nome<select id="eqMatch"><option value="">Todos</option><option value="reconhecido">Reconhecidos</option><option value="sem-cadastro">Sem cadastro correspondente</option><option value="ambiguo">Nomes ambíguos</option></select></label>
-            <label class="eq-wide">Unidade curricular<select id="eqFilter_uc"><option value="">Todos</option></select></label>
+            <label class="eq-wide">Unidade curricular validada<select id="eqFilter_uc"><option value="">Todos</option></select></label>
           </div>
           <div class="eq-form-actions"><button id="eqReset" type="button">Limpar filtros</button></div>
         </section>
         <div id="eqCount" class="table-counter" role="status" aria-live="polite">--</div>
         <section id="eqPanelCadastro" role="tabpanel" aria-labelledby="eqTabCadastro" data-eq-panel="cadastro">
-          <p id="eqBankDescription" class="eq-muted"></p>
-          <div class="table-card"><div class="table-scroll" tabindex="0" role="region" aria-label="Cadastro e vínculos por unidade curricular"><table class="data-table eq-bank-table">
-            <thead><tr><th scope="col">Docente validador</th><th scope="col">Unidade curricular</th><th scope="col">Semestre</th><th scope="col">IES de vínculo</th><th scope="col">Origem</th><th scope="col">Vínculo ativo</th><th scope="col">Data de desligamento</th><th scope="col">Tempo de desligamento</th><th scope="col">E-mail institucional</th><th scope="col">Área de formação</th><th scope="col">Titulação máxima</th><th scope="col">Lattes</th><th scope="col">Avaliação NQ</th><th scope="col">Avaliação de Qualidade em Experiência de Aprendizagem Digital</th><th scope="col">Comentários</th></tr></thead>
+          <p class="eq-muted">Uma linha por docente, IES, UC e semestre. UCs de 2026.1 sem revisor comprovado aparecem nesta mesma tabela como catálogo da Monday, sem atribuição a um professor. As avaliações são gerais do docente e aparecem automaticamente quando o nome em “Revisores - NQ” corresponde a um único cadastro. Tempo de desligamento em dias corridos, pela data de Brasília.</p>
+          <div class="table-card"><div class="table-scroll"><table class="data-table">
+            <thead><tr><th>Docente validador</th><th>É do NQ</th><th>IES de vínculo</th><th>Vínculo ativo</th><th>Data de desligamento</th><th>Tempo de desligamento</th><th>E-mail institucional</th><th>Área de formação</th><th>Titulação máxima</th><th>Lattes</th><th>Unidade curricular validada</th><th>Semestre de validação</th><th>Avaliação da atuação / nota manual 2026.2</th><th>Comentários</th></tr></thead>
             <tbody id="eqBody"></tbody>
           </table></div></div>
         </section>
@@ -1605,14 +1600,13 @@
         <section id="eqPanelImportar" role="tabpanel" aria-labelledby="eqTabImportar" data-eq-panel="importar" hidden>
           <div class="eq-import">
             <h3>Atualizar o Banco de Professores</h3>
-            <p class="eq-muted">Confira a prévia antes de confirmar.</p>
+            <p class="eq-muted">Selecione o Excel e confira a prévia antes de importar. Para o cadastro completo, use a estrutura da aba Banco. Para desligamentos, bastam E-MAIL INSTITUCIONAL e DATA DE DESLIGAMENTO. Inclua IES DE VINCULO para atualizar somente aquela instituição; sem IES, todos os vínculos do e-mail serão atualizados. Datas vazias são ignoradas. Campos vazios do cadastro preservam avaliações e datas existentes.</p>
             <div class="eq-filter-grid">
-              <label>Tipo de atualização<select id="eqMode"><option value="referencia">Referência do Banco de Validadores</option><option value="cadastro">Cadastro completo e vínculos</option><option value="desligamentos">Somente datas de desligamento</option><option value="atuacao">Avaliações — exportação da Monday</option></select></label>
-              <label>Arquivo Excel ou CSV<input id="eqFile" type="file" accept=".xlsx,.xls,.csv"></label>
-              <label id="eqSheetLabel">Aba da planilha<select id="eqSheet"><option value="">Selecione um arquivo</option></select></label>
+              <label>Tipo de atualização<select id="eqMode"><option value="cadastro">Cadastro completo e vínculos</option><option value="desligamentos">Somente datas de desligamento</option><option value="atuacao">Avaliações — exportação da Monday</option></select></label>
+              <label>Arquivo Excel<input id="eqFile" type="file" accept=".xlsx,.xls,.csv"></label>
+              <label>Aba da planilha<select id="eqSheet"><option value="">Selecione um arquivo</option></select></label>
             </div>
-            <p id="eqModeNote" class="eq-muted">A planilha publicada passa a alimentar a tabela e os indicadores do Banco de Professores.</p>
-            <p id="eqReferenceInfo" class="eq-muted" role="status"></p>
+            <p class="eq-muted">Para avaliações, use a exportação completa do quadro Avaliação da Atuação na Validação. A importação substitui a última leitura completa, preserva seu histórico e reconhece os docentes pelo nome. O rodapé de totais é ignorado. A sincronização da Monday passa a ser a fonte nas próximas atualizações.</p>
             <p id="eqImportSummary" class="eq-message" role="status" aria-live="polite"></p>
             <div id="eqImportErrors" class="eq-message" role="alert"></div>
             <div id="eqPreview" class="eq-preview-scroll"></div><p id="eqPreviewNote" class="eq-muted"></p>
@@ -1645,10 +1639,9 @@
   ================================================ -->
 
   <script defer src="js/recursos.js?v=20261013-v25-46-66-carregamento"></script>
-  <script defer src="js/equipe-core.js?v=20261203-desligamento-v4"></script>
+  <script defer src="js/equipe-core.js?v=20261022-v25-46-71-equipe"></script>
   <script defer src="js/equipe-atuacao-core.js?v=20261022-v25-46-71-equipe"></script>
-  <script defer src="js/equipe-banco.js?v=20261203-formacao-v5"></script>
-  <script defer src="js/equipe.js?v=20261203-formacao-v5"></script>
+  <script defer src="js/equipe.js?v=20261110-ucs-20262-agrupadas-1"></script>
   <script defer src="js/config.js?v=20260918-v25-26-operacao-pesquisa-titulos"></script>
 
   <script defer src="js/supabase.js?v=20260901-v20-ordenacao-colunas"></script>
@@ -1683,8 +1676,8 @@
   <script defer src="js/planejamento-qualidade.js?v=20261009-v25-46-64-status-persistente"></script>
   <script defer src="js/planejamento-atividades-core.js?v=20261023-v25-46-72-atividades"></script>
   <script defer src="js/planejamento.js?v=20261023-v25-46-72-atividades"></script>
-  <script defer src="js/priorizacao.js?v=20261203v6"></script>
-  <script defer src="js/dashboard.js?v=20261203-banco-professores"></script>
+  <script defer src="js/priorizacao.js?v=20261204v61"></script>
+  <script defer src="js/dashboard.js?v=20261022-v25-46-71-equipe"></script>
 
 
 <div data-build-version="20261023-v25-46-72-atividades" style="display:none"></div>

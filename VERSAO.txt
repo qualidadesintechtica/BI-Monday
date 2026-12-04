@@ -19,8 +19,3 @@ Publicação e conferência no BI em produção ainda pendentes.
 Atualização Priorização V5 — 2026-12-02. Ver LEIA_PRIORIZACAO_V5.md.
 
 Priorização V6 — 2026-12-03: indicadores de tempo e exportação. Ver LEIA_PRIORIZACAO_V6.md.
-Atualização Banco de Professores por UC — 2026-12-03. Ver LEIA_BANCO_PROFESSORES_POR_UC.md.
-Banco de Professores por UC V2 — título único no cabeçalho da página.
-Banco de Professores por UC V3 — indicadores, filtros e tabela usam a planilha publicada por padrão.
-Banco de Professores por UC V4 — tempo de desligamento em anos, meses e dias e importação da data de desligamento.
-Banco de Professores por UC V5 — gravação e exibição de titulação máxima e Lattes da planilha publicada.
