@@ -25,6 +25,17 @@
   function unitNames(value) {
     return unique(String(value??'').split(/[|\r\n]+/));
   }
+  function lattesLink(values) {
+    const links = new Set(values.map(value=>{
+      const safe = C.safeURL(value);
+      if (!safe) return null;
+      const url = new URL(safe);
+      const id = url.pathname.match(/\b\d{16}\b/)?.[0];
+      return id && /^(?:lattes|busca-cv-lattes)\.cnpq\.br$/i.test(url.hostname) ?
+        'https://lattes.cnpq.br/'+id : safe;
+    }).filter(Boolean));
+    return links.size===1 ? links.values().next().value : '';
+  }
   function status(row, reference) {
     if (row._catalog20261) return 'nao-informado';
     if (row._published) return sheetStatuses.get(row.vinculo_ref) || 'nao-informado';
@@ -54,7 +65,7 @@
     if (field === 'avaliacao' || field === 'avaliacao_qualidade') return ratingValues(row,field);
     if (field === 'origem') return row.origens;
     if (field === 'formacao') return unique([row.formacao,...(row._reference?.formacao||[])]);
-    if (field === 'titulacao') return filled(row.titulacao) ? [row.titulacao] : [];
+    if (field === 'titulacao') return unique([row.titulacao,...(row._reference?.titulacao||[])]);
     return filled(row[field]) ? [row[field]] : [];
   }
   const catalogOptions = {
@@ -113,6 +124,8 @@
         if (!result.origens.length && row['É do NQ']==='Sim') result.origens = ['NQ'];
         result.vinculo_ref = statusValues.length===1 ? statusValues[0] : '';
         result._reference = Object.fromEntries(['formacao','avaliacao','avaliacao_qualidade','comentarios'].map(field=>[field,extra(field)]));
+        if (!filled(row.titulacao)) result._reference.titulacao = extra('titulacao');
+        result.lattes = C.safeURL(row.lattes)||lattesLink(matches.map(record=>record.lattes));
         return result;
       });
     });
@@ -127,17 +140,21 @@
       const extra = field => unique(group.map(row=>row[field]));
       const statuses = extra('vinculo_ref');
       const dates = extra('data_desligamento');
+      const degrees = extra('titulacao');
+      const originalLinks = extra('lattes');
       return {
         ...previous,
         ...base,
         uc:filled(base.uc)?base.uc:'',
         vinculo_ref:statuses.length===1?statuses[0]:'',
         data_desligamento:dates.length>1?null:dates[0]||previous.data_desligamento,
+        titulacao:degrees.length?'':previous.titulacao,
+        lattes:originalLinks.length?lattesLink(originalLinks):previous.lattes,
         origens:extra('origem'),
         atuacoes:[],
         _published:true,
         _sourceCount:group.length,
-        _reference:Object.fromEntries(['formacao','avaliacao','avaliacao_qualidade','comentarios'].map(field=>[field,extra(field)]))
+        _reference:{...Object.fromEntries(['formacao','avaliacao','avaliacao_qualidade','comentarios'].map(field=>[field,extra(field)])),titulacao:degrees}
       };
     });
   }
@@ -196,8 +213,12 @@
       if (index<0 || index!==columns.lastIndexOf(label)) throw new Error('Confira a coluna '+label+' no modelo Banco.');
       return [field,index];
     });
-    const dateIndex = columns.indexOf('data de desligamento');
-    if (dateIndex!==columns.lastIndexOf('data de desligamento')) throw new Error('A coluna Data de desligamento está duplicada.');
+    const optional = ['data de desligamento','titulacao maxima','lattes'].map(label=>{
+      const index = columns.indexOf(label);
+      if (index!==columns.lastIndexOf(label)) throw new Error('Coluna duplicada: '+label+'.');
+      return index;
+    });
+    const [dateIndex, degreeIndex, lattesIndex] = optional;
     const records = [], skipped = [], invalidDates = [];
     matrix.slice(header+1).forEach((row, offset)=>{
       if (!row.some(C.present)) return;
@@ -214,6 +235,9 @@
         try { record.data_desligamento = C.dateISO(rawDate,date1904); }
         catch { invalidDates.push(header+offset+2); }
       }
+      if (filled(row[degreeIndex])) record.titulacao = C.text(row[degreeIndex]);
+      const lattes = lattesLink([row[lattesIndex]]);
+      if (lattes) record.lattes = lattes;
       records.push(record);
     });
     if (!records.length) throw new Error('Nenhuma linha da referência tem docente, e-mail, IES e semestre válidos.');

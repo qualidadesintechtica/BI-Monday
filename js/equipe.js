@@ -163,7 +163,7 @@
       cell(row.uc),cell(row.semestre),cell(row.ies),cell(row.origens.join(' · ')),
       `<span class="eq-badge ${status}">${B.statusLabels[status]}</span>`,
       cell(row.data_desligamento?date(row.data_desligamento):''),duration,
-      cell(row.email),cell(B.values(row,'formacao').join(' · ')),cell(B.values(row,'titulacao')[0]),
+      cell(row.email),cell(B.values(row,'formacao').join(' · ')),cell(B.values(row,'titulacao').join(' · ')),
       lattes?`<a href="${esc(lattes)}" target="_blank" rel="noopener noreferrer">Abrir Lattes</a>`:'—',
       B.values(row,'avaliacao').map(cell).join('<br>')+manual,
       B.values(row,'avaliacao_qualidade').map(cell).join('<br>'),
@@ -382,8 +382,8 @@
           'Importação salva: '+data.docentes+' docentes, '+data.registros_processados+' registros e '+data.vinculos_atingidos+' vínculos atingidos.';
       $('eqPreview').innerHTML='';$('eqPreviewNote').textContent='';
     }catch(error){
-      const needsDateMigration=reference&&error.message==='Linha da referência inválida.'&&state.preview?.rows.some(row=>row.data_desligamento);
-      const detail=needsDateMigration?'Aplique docs/30_BANCO_PROFESSORES_DATA_DESLIGAMENTO.sql no Supabase para importar a coluna Data de desligamento.':failure(error,atuacao);
+      const needsMigration=reference&&error.message==='Linha da referência inválida.'&&state.preview?.rows.some(row=>row.data_desligamento||row.titulacao||row.lattes);
+      const detail=needsMigration?'Aplique docs/31_BANCO_PROFESSORES_FORMACAO.sql no Supabase antes de importar a planilha.':failure(error,atuacao);
       message('eqImportErrors',(saved?'A importação foi salva. Clique em Atualizar banco para repetir a leitura. ':'')+detail,true);
     }finally{lockImport(false);}
   }

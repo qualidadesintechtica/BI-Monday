@@ -23,3 +23,4 @@ Atualização Banco de Professores por UC — 2026-12-03. Ver LEIA_BANCO_PROFESS
 Banco de Professores por UC V2 — título único no cabeçalho da página.
 Banco de Professores por UC V3 — indicadores, filtros e tabela usam a planilha publicada por padrão.
 Banco de Professores por UC V4 — tempo de desligamento em anos, meses e dias e importação da data de desligamento.
+Banco de Professores por UC V5 — gravação e exibição de titulação máxima e Lattes da planilha publicada.
