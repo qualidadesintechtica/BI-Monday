@@ -11,3 +11,7 @@
 #pr-table td[data-age="medium"]{background:#fef3c7;color:#854d0e}
 #pr-table td[data-age="high"]{background:#fee2e2;color:#991b1b}
 #pr-table td[data-age="unknown"]{background:#f3f4f6;color:#4b5563}
+
+/* Priorização V7: classificação e atualização independentes */
+#pr-cards>div[data-alert="true"]{border-color:#b45309}
+#pr-table td[data-alert="true"]{background:#fef3c7;color:#854d0e;font-weight:600}

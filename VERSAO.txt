@@ -21,3 +21,5 @@ Atualização Priorização V5 — 2026-12-02. Ver LEIA_PRIORIZACAO_V5.md.
 Priorização V6 — 2026-12-03: indicadores de tempo e exportação. Ver LEIA_PRIORIZACAO_V6.md.
 
 2026-12-07 — Indicadores UC: cobertura Forms, filtros, qualidade preliminar e exportação.
+
+2026-12-08 — Priorização V7: classificação de pendências, sincronização e entregas anteriores à publicação.
