@@ -123,7 +123,7 @@
 
     /*
      * V25.38 · fonte oficial
-     * A view vw_nq_reuniao_criterios_detalhe já expõe o alias
+     * A view vw_nq_reuniao_criterios_detalhe_restrito já expõe o alias
      * normalizado apontamos_inconformidade. Não inferimos este valor
      * por classificação, eh_conformidade ou eh_nao_conformidade.
      */
@@ -191,7 +191,7 @@
     if (criteriosDetalhe !== null) return;
     if (carregando) return carregando;
     carregando = (async () => {
-      const view = window.BI_CONFIG?.REUNIAO_DETALHE_VIEW_NAME || 'vw_nq_reuniao_criterios_detalhe';
+      const view = window.BI_CONFIG?.REUNIAO_DETALHE_VIEW_NAME || 'vw_nq_reuniao_criterios_detalhe_restrito';
       const linhas = [], lote = 1000;
       const ler = async inicio => {
         const {data, error} = await window.biSupabase.from(view).select('*')

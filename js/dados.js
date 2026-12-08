@@ -1,8 +1,8 @@
 (function () {
   "use strict";
 
-  async function carregarDadosBI() {
-    const VIEW_NAME = window.BI_CONFIG?.VIEW_NAME || "vw_materiais_bi_consolidada";
+  async function carregarDadosBI(fonte) {
+    const VIEW_NAME = fonte || window.BI_CONFIG?.VIEW_NAME || "vw_materiais_bi_consolidada";
     const tamanhoLote = 1000;
     let inicio = 0;
     let todosOsDados = [];

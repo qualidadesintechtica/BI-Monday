@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     try {
       // Mantém compatibilidade com o auth.js existente
       if (typeof window.protegerDashboard === "function") {
-        return await window.protegerDashboard();
+        return await window.biVerificarAcesso();
       }
 
       console.warn(
@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   let paginaAtual = "resumo";
   let cargaBase = null, cargaOperacao = null, cargaMonday = null;
-  let cargaCertificados = null, fontesPlanejamento = null;
+  let cargaCertificados = null, fontesPlanejamento = null, cargaAjustes = null;
   let dadosProntos = false, indicadoresIniciados = false, versaoRender = 0;
 
   async function garantirOperacao() {
@@ -571,6 +571,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   async function atualizarTela() {
     const pagina = paginaAtual, versao = ++versaoRender;
+    if (!window.biPaginaPermitida(pagina)) return;
     if (pagina === 'planejamento') return;
     if (pagina === 'priorizacao') { await window.biPriorizacao.abrir(); return; }
     mostrarCargaPagina(pagina, 'Carregando dados desta aba…');
@@ -598,8 +599,14 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
       if (versao !== versaoRender || pagina !== paginaAtual) return;
 
+      let fontePagina = dadosCompletos;
+      if (pagina === 'ajustes') {
+        if (!cargaAjustes) cargaAjustes = window.carregarDadosBI(window.BI_CONFIG.AJUSTES_VIEW_NAME).catch(error => { cargaAjustes = null; throw error; });
+        fontePagina = await cargaAjustes;
+        if (versao !== versaoRender || pagina !== paginaAtual) return;
+      }
       const filtrados = typeof window.aplicarFiltros === 'function'
-        ? window.aplicarFiltros(dadosCompletos) : dadosCompletos;
+        ? window.aplicarFiltros(fontePagina) : fontePagina;
       if (quantidadeFiltrada) quantidadeFiltrada.textContent = `${filtrados.length} registros no filtro atual`;
       if (window.calcularKPIs && window.preencherKPIs) window.preencherKPIs(window.calcularKPIs(filtrados));
 
@@ -640,6 +647,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     nome
   ) {
 
+    if (!window.biPaginaPermitida?.(nome)) { nome = "resumo"; history.replaceState(null, "", location.pathname + location.search + "#resumo"); }
     if (
       !titulosPaginas[
         nome
@@ -1059,6 +1067,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   // INICIALIZAÇÃO
   // ============================================================
 
+  window.addEventListener("hashchange", () => trocarPagina(location.hash.slice(1) || "resumo"));
   cargaBase = carregarDashboard();
   trocarPagina(location.hash.replace('#', '').trim() || 'resumo');
   await cargaBase;

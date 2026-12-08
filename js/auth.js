@@ -1,6 +1,12 @@
 (function () {
   "use strict";
 
+  const paginas = new Set(["priorizacao","planejamento","projeto-qualidade","reuniao-nq","operacao","ajustes","equipe"]);
+  window.biAcessoRestrito = false;
+  window.biPaginaPermitida = nome => !paginas.has(nome) || window.biAcessoRestrito;
+  let verificacao;
+  window.biVerificarAcesso = () => verificacao ||= protegerDashboard();
+
   function dominioPermitido(email) {
     const dominio = String(email || "")
       .toLowerCase()
@@ -30,7 +36,9 @@
       return null;
     }
 
-    const user = data.session.user;
+    const resposta = await window.biSupabase.auth.getUser();
+    if (resposta.error || !resposta.data?.user) { redirecionarParaLogin(); return null; }
+    const user = resposta.data.user;
 
     if (!dominioPermitido(user.email)) {
       await window.biSupabase.auth.signOut();
@@ -38,6 +46,14 @@
       return null;
     }
 
+    const permissao = await window.biSupabase.rpc("bi_acesso_restrito_nq");
+    window.biAcessoRestrito = !permissao.error && permissao.data === true;
+    if (permissao.error) console.error("Falha na autorização NQ", permissao.error);
+    document.documentElement.classList.toggle("bi-acesso-restrito", window.biAcessoRestrito);
+    if (!window.biAcessoRestrito && location.pathname.endsWith("/projetos.html")) {
+      location.replace("index.html#resumo"); return null;
+    }
+    if (window.biAcessoRestrito) document.documentElement.classList.add("bi-acesso-restrito");
     const nome =
       user.user_metadata?.nome ||
       user.user_metadata?.full_name ||
@@ -58,7 +74,7 @@
     window.location.replace("login.html");
   }
 
-  window.protegerDashboard = protegerDashboard;
+  window.protegerDashboard = window.biVerificarAcesso;
   window.sairBI = sair;
 
 })();

@@ -33,6 +33,30 @@
 <style>
 #viewDiasValidacao .dias-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end} #viewDiasValidacao .dias-controls label{display:grid;gap:5px;font-size:14px} #viewDiasValidacao .dias-controls :is(input,select,button){border:1px solid #ded4e8;border-radius:10px;padding:10px;background:white;color:#2d1553;font:inherit} #viewDiasValidacao .dias-controls button{background:#64037e;color:white;cursor:pointer} #diasPrazo{width:90px} #diasAte7{color:#16803c} #diasAcima15{color:#b42318} #diasSemData{color:#9a6700} #viewDiasValidacao td:first-child,#viewDiasValidacao th:first-child{position:sticky;left:0;background:#fff;z-index:1;min-width:180px} #viewDiasValidacao th:first-child{background:#f3eef8;z-index:3} #viewDiasValidacao td{vertical-align:top} #diasFonteStatus,#diasResumo{padding:12px; font-size:14px} </style>
 <link rel="stylesheet" href="css/priorizacao.css?v=20261203v6">
+<style>
+html:not(.bi-acesso-restrito) .nav [data-view="priorizacao"],
+html:not(.bi-acesso-restrito) .nav a[href$="#priorizacao"],
+html:not(.bi-acesso-restrito) .page-view[data-page="priorizacao"],
+html:not(.bi-acesso-restrito) .nav [data-view="planejamento"],
+html:not(.bi-acesso-restrito) .nav a[href$="#planejamento"],
+html:not(.bi-acesso-restrito) .page-view[data-page="planejamento"],
+html:not(.bi-acesso-restrito) .nav [data-view="projeto-qualidade"],
+html:not(.bi-acesso-restrito) .nav a[href$="#projeto-qualidade"],
+html:not(.bi-acesso-restrito) .page-view[data-page="projeto-qualidade"],
+html:not(.bi-acesso-restrito) .nav [data-view="reuniao-nq"],
+html:not(.bi-acesso-restrito) .nav a[href$="#reuniao-nq"],
+html:not(.bi-acesso-restrito) .page-view[data-page="reuniao-nq"],
+html:not(.bi-acesso-restrito) .nav [data-view="operacao"],
+html:not(.bi-acesso-restrito) .nav a[href$="#operacao"],
+html:not(.bi-acesso-restrito) .page-view[data-page="operacao"],
+html:not(.bi-acesso-restrito) .nav [data-view="ajustes"],
+html:not(.bi-acesso-restrito) .nav a[href$="#ajustes"],
+html:not(.bi-acesso-restrito) .page-view[data-page="ajustes"],
+html:not(.bi-acesso-restrito) .nav [data-view="equipe"],
+html:not(.bi-acesso-restrito) .nav a[href$="#equipe"],
+html:not(.bi-acesso-restrito) .page-view[data-page="equipe"],
+html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !important; }
+</style>
 </head>
 
 
@@ -1644,13 +1668,13 @@
   <script defer src="js/equipe-core.js?v=20261022-v25-46-71-equipe"></script>
   <script defer src="js/equipe-atuacao-core.js?v=20261022-v25-46-71-equipe"></script>
   <script defer src="js/equipe.js?v=20261110-ucs-20262-agrupadas-1"></script>
-  <script defer src="js/config.js?v=20260918-v25-26-operacao-pesquisa-titulos"></script>
+  <script defer src="js/config.js?v=20261208-acesso-restrito-2"></script>
 
   <script defer src="js/supabase.js?v=20260901-v20-ordenacao-colunas"></script>
 
-  <script defer src="js/auth.js?v=20260901-v20-ordenacao-colunas"></script>
+  <script defer src="js/auth.js?v=20261208-acesso-restrito-2"></script>
 
-  <script defer src="js/dados.js?v=20260918-v25-26-operacao-pesquisa-titulos"></script>
+  <script defer src="js/dados.js?v=20261208-acesso-restrito-2"></script>
 
   <script defer src="js/filtros.js?v=20260918-v25-26-operacao-pesquisa-titulos"></script>
 
@@ -1667,7 +1691,7 @@
   <script defer src="js/resultados.js?v=20260901-v20-ordenacao-colunas"></script>
 
 
-    <script defer src="js/reuniao-nq.js?v=20261013-v25-46-67-abas"></script>
+    <script defer src="js/reuniao-nq.js?v=20261208-acesso-restrito-2"></script>
 
   <script defer src="js/indicadores-uc.js?v=20260904-v22-3"></script>
   <script defer src="js/indicadores-uc-cobertura.js?v=20261207-1"></script>
@@ -1678,9 +1702,9 @@
   <script defer src="js/certificados.js?v=20261013-v25-46-67-abas"></script>
   <script defer src="js/planejamento-qualidade.js?v=20261009-v25-46-64-status-persistente"></script>
   <script defer src="js/planejamento-atividades-core.js?v=20261023-v25-46-72-atividades"></script>
-  <script defer src="js/planejamento.js?v=20261023-v25-46-72-atividades"></script>
+  <script defer src="js/planejamento.js?v=20261208-acesso-restrito-2"></script>
   <script defer src="js/priorizacao.js?v=20261204v61"></script>
-  <script defer src="js/dashboard.js?v=20261022-v25-46-71-equipe"></script>
+  <script defer src="js/dashboard.js?v=20261208-acesso-restrito-2"></script>
 
 
 <div data-build-version="20261023-v25-46-72-atividades" style="display:none"></div>

@@ -205,6 +205,7 @@
     estado.tarefas=window.biPlanejamentoQualidade.projetar(estado.persistidas,estado.qualidadeFonte || {projetos:[],tarefas:[],lidoEm:new Date().toISOString()});
   }
   async function carregar(silencioso = false) {
+    if (!window.biAcessoRestrito) return;
     if (estado.carregando) {estado.recarregarDepois=true;return;}
     estado.carregando=true; if(!silencioso) aviso('Carregando tarefas e Projeto Qualidade…');
     try {
@@ -408,6 +409,7 @@
     estado.draft.vinculos.push(clone(r)); renderVinculos();
   }
   async function abrir(tarefa = null, referencia = null) {
+    if (!window.biAcessoRestrito) return;
     if(estado.pagina!=='planejamento' && $('viewPlanejamento')) window.abrirPaginaBI?.('planejamento');
     if (!estado.pronto) { window.abrirPaginaBI?.('planejamento'); return; }
     if (estado.salvando) return;
@@ -705,7 +707,9 @@
     } catch(error) {$('planImportResumo').textContent=error.message;$('planImportResumo').classList.add('plan-error');}
     finally {estado.importando=false;$('planArquivoQualidade').disabled=false;$('planImportarQualidade').disabled=!estado.importacao || !estado.pronto;}
   }
-  function instalarUI() {
+  async function instalarUI() {
+    await window.biVerificarAcesso?.();
+    if (!window.biAcessoRestrito) return;
     document.body.insertAdjacentHTML('beforeend', `<dialog id="planDialog" class="plan-dialog"><form id="planForm">
       <header><div><small>Planejamento do processo</small><h2 id="planDialogTitulo">Nova tarefa</h2></div><button id="planFechar" type="button" aria-label="Fechar">×</button></header>
       <div class="plan-dialog-body"><div class="plan-dialog-main">
