@@ -78,12 +78,12 @@
       location.replace('index.html#resumo'); return null;
     }
     document.documentElement.classList.toggle('bi-acesso-restrito',window.biAcessoRestrito);
-    document.documentElement.dataset.biPerfil = perfil.data;
+    document.documentElement.dataset.biPerfilAtivo = perfil.data;
     document.querySelectorAll('.nav [data-view], .page-view[data-page]').forEach(el => {
       el.classList.toggle('bi-nao-autorizado',!permitidas.has(el.dataset.view || el.dataset.page));
     });
     document.querySelectorAll('.nav a[href="projetos.html"]').forEach(el => el.classList.toggle('bi-nao-autorizado',!permitidas.has('projeto-qualidade')));
-    document.querySelectorAll('[data-bi-perfil]').forEach(el => el.textContent = perfil.data === 'admin' ? 'Admin' : 'Analista');
+    document.querySelectorAll('body small[data-bi-perfil]').forEach(el => el.textContent = perfil.data === 'admin' ? 'Admin' : 'Analista');
     document.documentElement.classList.add('bi-autorizado');
     const nome =
       user.user_metadata?.nome ||

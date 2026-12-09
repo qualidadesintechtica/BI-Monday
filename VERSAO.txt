@@ -24,4 +24,4 @@ Priorização V6 — 2026-12-03: indicadores de tempo e exportação. Ver LEIA_P
 
 2026-12-08 — Priorização V7: classificação de pendências, sincronização e entregas anteriores à publicação.
 
-2026-12-09 — V25.46.73: frontend perfis BI (homologação pendente).
+2026-12-09 — V25.46.74: frontend perfis BI (homologação pendente).
