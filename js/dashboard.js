@@ -716,6 +716,8 @@ document.addEventListener("DOMContentLoaded", async function () {
       tituloPagina
     ) {
 
+      tituloPagina.hidden = nome === "equipe";
+      tituloPagina.style.display = nome === "equipe" ? "none" : "";
       tituloPagina.textContent =
         titulosPaginas[
           nome

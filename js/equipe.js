@@ -17,7 +17,7 @@
   const isNQ=r=>r['É do NQ']==='Sim';
   function filters(){const f={search:$('eqSearch').value,nq:$('eqFilter_nq').value};for(const k of ['ies','titulacao','formacao','semestre','uc','status','avaliacao'])f[k]=$('eqFilter_'+k).value;return f;}
   function populate(){for(const k of ['ies','titulacao','formacao','semestre','uc']){
-    const el=$('eqFilter_'+k),v=el.value,values=[...new Set(state.rows.map(r=>r[k]).filter(C.present))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    const el=$('eqFilter_'+k),v=el.value,values=[...new Set((k==='uc'?splitUC(state.rows):state.rows).map(r=>r[k]).filter(C.present))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
     if(k==='uc')values.push(...state.uc20261.map(r=>r.uc).filter(x=>C.present(x)&&!values.includes(x)));
     el.innerHTML='<option value="">Todos</option>'+[...new Set(values)].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(values.includes(v))el.value=v;
   }}
@@ -78,7 +78,7 @@
   function sourceLink(r){return r.monday_item_id?`<a href="https://anima-educacao.monday.com/boards/${A.BOARD}/pulses/${encodeURIComponent(r.monday_item_id)}" target="_blank" rel="noopener noreferrer">Abrir avaliação</a>`:`Exportação Excel · resposta ${cell(r.nome_item)}`;}
   function evaluationRows(f){
     const q=C.norm(f.search),linkFilters={...f,search:''};
-    const validEmails=new Set(C.filter(state.enriched,linkFilters).filter(r=>!f.nq||(isNQ(r)===(f.nq==='sim'))).map(r=>C.email(r.email)));
+    const validEmails=new Set(C.filter(splitUC(state.enriched),linkFilters).filter(r=>!f.nq||(isNQ(r)===(f.nq==='sim'))).map(r=>C.email(r.email)));
     const hasLinkFilter=['ies','titulacao','formacao','semestre','uc','status'].some(k=>f[k]);
     return state.evaluated.filter(r=>{
       if($('eqMatch').value&&r.reconhecimento!==$('eqMatch').value)return false;
@@ -89,44 +89,27 @@
       return !q||C.norm([r.revisor,r.docente,r.avaliador,r.comentarios,profile].join(' ')).includes(q);
     });
   }
-  // Consolidação apenas visual de 2026.2: mantém todos os vínculos originais.
-  function group20262(rows){
-    const groups=new Map(),result=[];
-    for(const r of rows){
-      if(String(r.semestre||'').trim()!=='2026.2'){result.push(r);continue;}
-      const key=C.email(r.email)||C.norm(r.docente);
-      if(!groups.has(key)){
-        const group={...r,_links:[],_ucs:new Set(),_ies:new Set(),_formacoes:new Set(),_titulacoes:new Set()};
-        groups.set(key,group);result.push(group);
-      }
-      const g=groups.get(key);g._links.push(r);
-      for(const value of String(r.uc||'').split(/\s*\|\s*/))if(C.present(value))g._ucs.add(value.trim());
-      if(C.present(r.ies))g._ies.add(r.ies);
-      if(C.present(r.formacao))g._formacoes.add(r.formacao);
-      if(C.present(r.titulacao))g._titulacoes.add(r.titulacao);
-    }
-    for(const g of groups.values()){
-      g.uc=[...g._ucs].sort((a,b)=>a.localeCompare(b,'pt-BR')).join(' | ');
-      g.ies=[...g._ies].join(' | ');
-      g.formacao=[...g._formacoes].join(' | ');
-      g.titulacao=[...g._titulacoes].join(' | ');
-    }
-    return result;
+  // Uma linha por UC, preservando o ID original do vínculo para gravações.
+  function splitUC(rows){
+    return rows.flatMap(r=>{
+      const ucs=[...new Set(String(r.uc||'').split(/[|\r\n]+/).map(v=>v.trim()).filter(C.present))];
+      return ucs.length>1?ucs.map(uc=>({...r,uc,_groupedUC:true})): [r];
+    });
   }
   function render(){
-    reconcile();sourceInfo();const f=filters(),base=C.filter(state.enriched,f),rows=base.filter(r=>!f.nq||(isNQ(r)===(f.nq==='sim'))),catalog=C.filter(catalogRows(),f).filter(r=>!f.nq||f.nq==='nao'),s=C.stats(rows),evaluations=evaluationRows(f);
+    reconcile();sourceInfo();const f=filters(),base=C.filter(splitUC(state.enriched),f),rows=base.filter(r=>!f.nq||(isNQ(r)===(f.nq==='sim'))),catalog=C.filter(catalogRows(),f).filter(r=>!f.nq||f.nq==='nao'),s=C.stats([...new Map(rows.map(r=>[String(r.vinculo_id),r])).values()]),evaluations=evaluationRows(f);
     $('eqSyncMonday').disabled=!state.sourceReady||!!state.syncPending;
-    const list=state.tab==='avaliacao'?evaluations:state.tab==='cadastro'?[...group20262(rows),...catalog]:rows,pages=Math.max(1,Math.ceil(list.length/state.size));state.page=Math.max(1,Math.min(state.page,pages));
+    const list=state.tab==='avaliacao'?evaluations:state.tab==='cadastro'?[...rows,...catalog]:rows,pages=Math.max(1,Math.ceil(list.length/state.size));state.page=Math.max(1,Math.min(state.page,pages));
     for(const [id,value] of Object.entries({eqPeople:s.people,eqLinks:s.links,eqActive:s.active,eqDeparted:s.departed}))$(id).textContent=value;
     const recognized=new Set(evaluations.filter(r=>r.email).map(r=>r.email)).size;
     $('eqCount').textContent=state.tab==='uc20261'?`${list.length} UC(s) 2026.1 identificadas na Monday` :state.tab==='avaliacao'?`${evaluations.length} avaliação(ões) · ${recognized} docente(s) reconhecido(s) · ${evaluations.filter(r=>!r.email).length} sem vínculo automático`:`${s.people} docente(s) · ${s.links} vínculo(s) cadastrados · ${catalog.length} UC(s) 2026.1 sem revisor identificado · ${state.sourceReady?s.evaluated+' docente(s) com avaliação':'avaliações indisponíveis'}`;
     const visible=list.slice((state.page-1)*state.size,state.page*state.size);
     if(state.tab==='cadastro')$('eqBody').innerHTML=visible.map(r=>{
       if(r._catalog20261)return `<tr><td><strong>Revisor não identificado</strong><div class="eq-muted">Catálogo Monday; conteudista: ${cell(r._conteudista)}</div></td><td>Não</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>${cell(r.uc)}</td><td>2026.1</td><td>Não se aplica (2026.1)</td><td>Não se aplica (2026.1)</td></tr>`;
-      const st=C.state(r),days=C.elapsed(r),manual=state.manual.get(String(r.vinculo_id)),manualInput=String(r.semestre||'').trim()==='2026.2' && !r.atuacoes.length ? (r._links||[r]).map(link=>{const saved=state.manual.get(String(link.vinculo_id));return `<div class="eq-manual"><label>${r._links?`UC: ${cell(link.uc)} · `:''}Nota manual (0–10) <input type="number" min="0" max="10" step="0.01" data-eq-nota="${esc(link.vinculo_id)}" value="${saved?.nota??''}" style="width:90px"></label> <button type="button" data-eq-save="${esc(link.vinculo_id)}">Salvar</button></div>`;}).join(''):'',av=String(r.semestre||'').trim()==='2026.1'?'Não se aplica (2026.1)':!state.sourceReady?'Avaliações indisponíveis':r.atuacoes.length?r.atuacoes.map(a=>`<div class="eq-response">P1: ${rating(a.media_p1)}<br><small>${cell(a.avaliador)}</small></div>`).join(''):(manualInput||'Sem avaliação vinculada');
+      const st=C.state(r),days=C.elapsed(r),manual=state.manual.get(String(r.vinculo_id)),manualInput=String(r.semestre||'').trim()==='2026.2' && !r.atuacoes.length ? (r._links||[r]).map(link=>{const saved=state.manual.get(String(link.vinculo_id));return `<div class="eq-manual"><label>${r._links?`UC: ${cell(link.uc)} · `:''}${r._groupedUC?'Nota do vínculo agrupado':'Nota manual'} (0–10) <input type="number" min="0" max="10" step="0.01" data-eq-nota="${esc(link.vinculo_id)}" value="${saved?.nota??''}" style="width:90px"></label> <button type="button" data-eq-save="${esc(link.vinculo_id)}">Salvar</button></div>`;}).join(''):'',av=String(r.semestre||'').trim()==='2026.1'?'Não se aplica (2026.1)':!state.sourceReady?'Avaliações indisponíveis':r.atuacoes.length?r.atuacoes.map(a=>`<div class="eq-response">P1: ${rating(a.media_p1)}<br><small>${cell(a.avaliador)}</small></div>`).join(''):(manualInput||'Sem avaliação vinculada');
       return `<tr><td>${cell(r.docente)}</td><td>${isNQ(r)?'Sim':'Não'}</td><td>${cell(r.ies)}</td><td><span class="eq-badge ${st}">${labels[st]}</span></td><td>${date(r.data_desligamento)}</td><td>${days===null?(st==='agendado'?'Ainda não iniciado':'—'):`${days} dia(s)`}</td><td>${cell(r.email)}</td><td>${cell(r.formacao)}</td><td>${cell(r.titulacao)}</td><td>${C.safeURL(r.lattes)?`<a href="${esc(C.safeURL(r.lattes))}" target="_blank" rel="noopener noreferrer">Abrir Lattes</a>`:'—'}</td><td>${cell(r.uc)}</td><td>${cell(r.semestre)}</td><td>${av}</td><td>${String(r.semestre||'').trim()==='2026.1'?'Não se aplica (2026.1)':(comments(r.atuacoes)||'—')}</td></tr>`;
     }).join('')||'<tr><td colspan="14">Nenhum vínculo encontrado. Ajuste os filtros ou importe o cadastro.</td></tr>';
-    if(state.tab==='cadastro')$('eqBody').querySelectorAll('[data-eq-save]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.eqSave;saveManual(id,$('eqBody').querySelector(`[data-eq-nota="${id}"]`)?.value,button);}));
+    if(state.tab==='cadastro')$('eqBody').querySelectorAll('[data-eq-save]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.eqSave;saveManual(id,button.closest('.eq-manual')?.querySelector('[data-eq-nota]')?.value,button);}));
     if(state.tab==='avaliacao')$('eqEvaluationBody').innerHTML=visible.map(r=>`<tr><td>${cell(r.revisor)}</td><td><span class="eq-badge ${r.reconhecimento==='reconhecido'?'ativo':'agendado'}">${matchLabels[r.reconhecimento]}</span>${r.email?`<div>${cell(r.docente)}<br>${cell(r.email)}</div>`:''}</td><td>${cell(r.avaliador)}</td><td>${rating(r.media_p1)}</td><td>${rating(r.avaliacao_geral)}</td><td>${rating(r.recomendacao)}</td><td>${criteria(r)}</td><td>${cell(r.comentarios)}</td><td>${sourceLink(r)}</td></tr>`).join('')||`<tr><td colspan="9">${state.sourceReady?'Nenhuma avaliação encontrada. Ajuste os filtros ou atualize a fonte.':'Avaliações indisponíveis. Confira a mensagem acima.'}</td></tr>`;
     $('eqPageInfo').textContent=`Página ${state.page} de ${pages}`;$('eqPrev').disabled=state.page<=1;$('eqNext').disabled=state.page>=pages;$('eqPager').hidden=state.tab==='importar';
   }
