@@ -57,6 +57,7 @@ html:not(.bi-acesso-restrito) .nav a[href$="#equipe"],
 html:not(.bi-acesso-restrito) .page-view[data-page="equipe"],
 html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !important; }
 </style>
+<style>html:not(.bi-autorizado) body{visibility:hidden}.bi-nao-autorizado{display:none!important}</style>
 </head>
 
 
@@ -81,7 +82,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
           Validação de Materiais
         </strong>
 
-        <small class="build-badge">v25.46.72 · Atividades por responsável</small>
+        <small class="build-badge">v25.46.73 · Perfis BI</small>
 
       </div>
 
@@ -168,7 +169,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
 
           <span>
 
-            Olá,
+            <small data-bi-perfil></small> · Olá,
 
             <strong
               data-user-name
@@ -1668,13 +1669,13 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
   <script defer src="js/equipe-core.js?v=20261022-v25-46-71-equipe"></script>
   <script defer src="js/equipe-atuacao-core.js?v=20261022-v25-46-71-equipe"></script>
   <script defer src="js/equipe.js?v=20261209-uc-individual-1"></script>
-  <script defer src="js/config.js?v=20261208-acesso-restrito-2"></script>
+  <script defer src="js/config.js?v=20261209-perfis-bi-1"></script>
 
   <script defer src="js/supabase.js?v=20260901-v20-ordenacao-colunas"></script>
 
-  <script defer src="js/auth.js?v=20261208-acesso-restrito-2"></script>
+  <script defer src="js/auth.js?v=20261209-perfis-bi-1"></script>
 
-  <script defer src="js/dados.js?v=20261208-acesso-restrito-2"></script>
+  <script defer src="js/dados.js?v=20261209-perfis-bi-1"></script>
 
   <script defer src="js/filtros.js?v=20260918-v25-26-operacao-pesquisa-titulos"></script>
 
@@ -1688,12 +1689,12 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script defer src="js/indicadores.js?v=20261127-desempenho-1"></script>
 
-  <script defer src="js/resultados.js?v=20260901-v20-ordenacao-colunas"></script>
+  <script defer src="js/resultados.js?v=20261209-perfis-bi-1"></script>
 
 
     <script defer src="js/reuniao-nq.js?v=20261208-acesso-restrito-2"></script>
 
-  <script defer src="js/indicadores-uc.js?v=20260904-v22-3"></script>
+  <script defer src="js/indicadores-uc.js?v=20261209-perfis-bi-1"></script>
   <script defer src="js/indicadores-uc-cobertura.js?v=20261207-1"></script>
   <script defer src="js/gestores-materiais.js?v=20260901-v20-ordenacao-colunas"></script>
   <script defer src="js/qualidade-importacao.js?v=20261013-v25-46-66-carregamento"></script>
@@ -1704,7 +1705,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
   <script defer src="js/planejamento-atividades-core.js?v=20261023-v25-46-72-atividades"></script>
   <script defer src="js/planejamento.js?v=20261208-acesso-restrito-2"></script>
   <script defer src="js/priorizacao.js?v=20261208v7"></script>
-  <script defer src="js/dashboard.js?v=20261209-uc-individual-1"></script>
+  <script defer src="js/dashboard.js?v=20261209-perfis-bi-1"></script>
 
 
 <div data-build-version="20261023-v25-46-72-atividades" style="display:none"></div>

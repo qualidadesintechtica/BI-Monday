@@ -2,7 +2,7 @@
   "use strict";
 
   async function carregarDadosBI(fonte) {
-    const VIEW_NAME = fonte || window.BI_CONFIG?.VIEW_NAME || "vw_materiais_bi_consolidada";
+    const VIEW_NAME = window.biPerfil === "analista" ? "vw_bi_resumo_executivo_autorizado" : (fonte || window.BI_CONFIG?.VIEW_NAME || "vw_materiais_bi_consolidada");
     const tamanhoLote = 1000;
     let inicio = 0;
     let todosOsDados = [];

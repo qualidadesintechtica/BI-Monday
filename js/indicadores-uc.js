@@ -339,7 +339,7 @@
     const body = $("ucxSyncBody"), status = $("ucxSyncStatus");
     if (!window.biSupabase || !body) return;
     try {
-      const resp = await window.biSupabase.from("sync_log").select("*").order("created_at", { ascending: false }).limit(15);
+      const resp = await window.biSupabase.from(window.biFonte("sync_log", "vw_bi_indicadores_sync_autorizado")).select("*").order("created_at", { ascending: false }).limit(15);
       if (resp.error) throw resp.error;
       syncHistorico = resp.data || [];
       status.textContent = syncHistorico.length ? "Últimas execuções registradas" : "Ainda não há execuções registradas";
@@ -381,7 +381,7 @@
 
     try {
       const resp = await window.biSupabase
-        .from("monday_criterios_avaliacao_uas")
+        .from(window.biFonte("monday_criterios_avaliacao_uas", "vw_bi_indicadores_avaliacoes_autorizado"))
         .select("synced_at")
         .not("synced_at", "is", null)
         .order("synced_at", { ascending: false })
@@ -815,20 +815,20 @@
 
       const [resumoResp, detalheResp, respostasResp, pareceresResp] = await Promise.all([
         window.biSupabase
-          .from("vw_indicadores_uc_dashboard")
+          .from(window.biFonte("vw_indicadores_uc_dashboard", "vw_bi_indicadores_dashboard_autorizado"))
           .select("codigo_uc,total_uas,uas_avaliadas,uas_nao_avaliadas,indicador_1_media,indicador_2_media,indicador_3_media,indicador_4_media,indicador_5_media,indicador_6_media,indicador_7_media,media_geral_uc,media_percentual,classificacao_uc,percentual_conclusao,ranking_uc,nome_uc")
           .order("ranking_uc", { ascending: true }),
         window.biSupabase
-          .from("vw_indicadores_uc")
+          .from(window.biFonte("vw_indicadores_uc", "vw_bi_indicadores_uc_autorizado"))
           .select("nome_item,codigo_uc,numero_ua,data_avaliacao,avaliador,categoria_material,conceito_final,indicador_1,indicador_2,indicador_3,indicador_4,indicador_5,indicador_6,indicador_7,media_indicadores,avaliacao_completa,classificacao_ua,synced_at")
           .order("codigo_uc", { ascending: true })
           .order("numero_ua", { ascending: true }),
         window.biSupabase
-          .from("monday_criterios_avaliacao_uas")
+          .from(window.biFonte("monday_criterios_avaliacao_uas", "vw_bi_indicadores_avaliacoes_autorizado"))
           .select("*")
           .limit(5000),
         window.biSupabase
-          .from("monday_criterios_pareceres")
+          .from(window.biFonte("monday_criterios_pareceres", "vw_bi_indicadores_pareceres_autorizado"))
           .select("monday_item_id,nome_item,avaliador,numero_criterio,criterio_id,criterio_titulo,parecer_id,parecer_titulo,parecer,tipo_formulario,data_avaliacao,data_avaliacao_hora,synced_at")
           .order("synced_at", { ascending: false })
           .limit(5000)

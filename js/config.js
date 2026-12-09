@@ -4,7 +4,7 @@ window.BI_CONFIG = {
   AJUSTES_VIEW_NAME: "vw_bi_ajustes_restrito",
   VIEW_NAME: "vw_materiais_bi_consolidada",
 
-  BUILD_ID: "20261208-acesso-restrito",
+  BUILD_ID: "20261209-perfis-bi-1",
 
   REUNIAO_RESUMO_VIEW_NAME: "vw_nq_reuniao_resumo",
   REUNIAO_NC_VIEW_NAME: "vw_nq_reuniao_criterios_resumo",

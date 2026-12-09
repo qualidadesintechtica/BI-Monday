@@ -12,31 +12,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return await window.biVerificarAcesso();
       }
 
-      console.warn(
-        "window.protegerDashboard não está disponível. Verificando a sessão diretamente no Supabase."
-      );
-
-      if (!window.biSupabase?.auth) {
-        console.error(
-          "Supabase/Auth não está disponível."
-        );
-
-        return null;
-      }
-
-      const { data, error } =
-        await window.biSupabase.auth.getSession();
-
-      if (error) {
-        console.error(
-          "Erro ao verificar sessão:",
-          error
-        );
-
-        return null;
-      }
-
-      return data?.session?.user || null;
+      return null;
 
     } catch (error) {
       console.error(
@@ -58,13 +34,6 @@ document.addEventListener("DOMContentLoaded", async function () {
       "Usuário não autenticado."
     );
 
-    if (
-      !location.pathname
-        .toLowerCase()
-        .endsWith("/login.html")
-    ) {
-      location.href = "login.html";
-    }
 
     return;
   }
@@ -994,7 +963,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
 
 
-      const [base] = await Promise.all([window.carregarDadosBI(), carregarResponsaveisNQ()]);
+      const [base] = await Promise.all([window.carregarDadosBI(), window.biPerfil === "admin" ? carregarResponsaveisNQ() : Promise.resolve()]);
       dadosCompletos = Array.isArray(base) ? base : [];
       dadosProntos = true;
 

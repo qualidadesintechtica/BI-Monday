@@ -29,7 +29,7 @@
     if (carregando) return carregando;
 
     carregando = (async function () {
-      const view = window.BI_CONFIG?.RESULTADOS_VIEW_NAME || "vw_resultados_alcancados";
+      const view = window.biFonte(window.BI_CONFIG?.RESULTADOS_VIEW_NAME || "vw_resultados_alcancados", "vw_bi_resultados_alcancados_autorizado");
       const lote = 1000;
       let inicio = 0;
       let todos = [];

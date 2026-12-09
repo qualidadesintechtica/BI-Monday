@@ -3,7 +3,17 @@
 
   const paginas = new Set(["priorizacao","planejamento","projeto-qualidade","reuniao-nq","operacao","ajustes","equipe"]);
   window.biAcessoRestrito = false;
-  window.biPaginaPermitida = nome => !paginas.has(nome) || window.biAcessoRestrito;
+  const mapa = {resumo:'resumo_executivo',resultados:'resultados_alcancados','indicadores-uc':'indicadores', 'reuniao-nq':'reuniao_nq',operacao:'operacoes',ajustes:'ajustes',equipe:'banco_professores','gestores-materiais':'gestores',certificados:'certificados',priorizacao:'priorizacao_diaria',planejamento:'planejamento','projeto-qualidade':'projeto_qualidade','grafico-operacional':'grafico_operacional','dias-validacao':'dias_validacao',historico:'historico'};
+  window.biPerfil = null;
+  const permitidas = new Set();
+  window.biPaginaPermitida = nome => permitidas.has(nome);
+  window.biFonte = (original, autorizada) => window.biPerfil === 'analista' ? autorizada : original;
+  function negar(mensagem) {
+    const url = new URL('acesso-negado.html', location.href);
+    url.searchParams.set('motivo', mensagem);
+    location.replace(url.toString());
+    return null;
+  }
   let verificacao;
   window.biVerificarAcesso = () => verificacao ||= protegerDashboard();
 
@@ -46,14 +56,35 @@
       return null;
     }
 
-    const permissao = await window.biSupabase.rpc("bi_acesso_restrito_nq");
-    window.biAcessoRestrito = !permissao.error && permissao.data === true;
-    if (permissao.error) console.error("Falha na autorização NQ", permissao.error);
-    document.documentElement.classList.toggle("bi-acesso-restrito", window.biAcessoRestrito);
-    if (!window.biAcessoRestrito && location.pathname.endsWith("/projetos.html")) {
-      location.replace("index.html#resumo"); return null;
+    const [perfil, permissao] = await Promise.all([
+      window.biSupabase.rpc('bi_perfil_atual'),
+      window.biSupabase.rpc('bi_acesso_restrito_nq')
+    ]);
+    if (perfil.error || permissao.error) return negar('Não foi possível verificar as permissões.');
+    if (!['admin','analista'].includes(perfil.data)) return negar('Seu acesso ao BI não está habilitado.');
+    const respostas = await Promise.all(Object.entries(mapa).map(async ([pagina,recurso]) => {
+      const r = await window.biSupabase.rpc('bi_pode_visualizar',{p_recurso:recurso});
+      return {pagina,...r};
+    }));
+    if (respostas.some(r => r.error)) return negar('Não foi possível verificar as abas autorizadas.');
+    window.biPerfil = perfil.data;
+    window.biAcessoRestrito = perfil.data === 'admin' && permissao.data === true;
+    respostas.forEach(r => {
+      if (r.data === true && (!paginas.has(r.pagina) || window.biAcessoRestrito)) permitidas.add(r.pagina);
+    });
+    if (!permitidas.has('resumo')) return negar('Acesso ao Resumo Executivo não autorizado.');
+    const arquivo = location.pathname.split('/').pop();
+    if (['projetos.html','importar.html'].includes(arquivo) && !permitidas.has('projeto-qualidade')) {
+      location.replace('index.html#resumo'); return null;
     }
-    if (window.biAcessoRestrito) document.documentElement.classList.add("bi-acesso-restrito");
+    document.documentElement.classList.toggle('bi-acesso-restrito',window.biAcessoRestrito);
+    document.documentElement.dataset.biPerfil = perfil.data;
+    document.querySelectorAll('.nav [data-view], .page-view[data-page]').forEach(el => {
+      el.classList.toggle('bi-nao-autorizado',!permitidas.has(el.dataset.view || el.dataset.page));
+    });
+    document.querySelectorAll('.nav a[href="projetos.html"]').forEach(el => el.classList.toggle('bi-nao-autorizado',!permitidas.has('projeto-qualidade')));
+    document.querySelectorAll('[data-bi-perfil]').forEach(el => el.textContent = perfil.data === 'admin' ? 'Admin' : 'Analista');
+    document.documentElement.classList.add('bi-autorizado');
     const nome =
       user.user_metadata?.nome ||
       user.user_metadata?.full_name ||
