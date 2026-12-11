@@ -15,18 +15,15 @@
     return error?.message||'Não foi possível carregar os dados. Tente novamente.';
   }
   const isNQ=r=>r['É do NQ']==='Sim';
-  function filters(){const f={search:$('eqSearch').value,nq:$('eqFilter_nq').value};for(const k of ['ies','titulacao','formacao','semestre','uc','status','avaliacao','origem','nota','qualidade'])f[k]=$('eqFilter_'+k).value;return f;}
+  function filters(){const f={search:$('eqSearch').value};for(const k of ['ies','titulacao','formacao','semestre','uc','status','avaliacao','origem','nota','qualidade','nq','docente','email','data_desligamento','tempo','lattes','comentarios'])f[k]=$('eqFilter_'+k).value;return f;}
+  function tableFilters(f){return {...f,atuacao:f.avaliacao,avaliacao:f.nota,avaliacao_qualidade:f.qualidade};}
   function displayRows(){
     if(!state.reference?.registros?.length)return [...splitUC(state.enriched),...catalogRows()];
     const index=B.indexReference(splitUC(state.enriched));
     return state.reference.registros.map(r=>{const matches=index.get(JSON.stringify([C.email(r.email),C.norm(r.docente),C.norm(r.ies),r.uc==='—'?'':C.norm(r.uc),C.text(r.semestre)]))||[];const old=matches.length===1?matches[0]:{};return {...old,...r,atuacoes:old.atuacoes||[],_published:true};});
   }
   async function readReference(){const {data,error}=await window.biSupabase.from('bi_professores_referencia').select('*').eq('id',true).maybeSingle();if(error)throw error;state.reference=data;state.referenceReady=!!data;}
-  function populate(){for(const [k,field] of [['origem','origem'],['nota','avaliacao'],['qualidade','avaliacao_qualidade']]){const el=$('eqFilter_'+k),v=el.value,opts=B.unique(displayRows().map(r=>r[field]));el.innerHTML='<option value="">Todos</option>'+opts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(opts.includes(v))el.value=v;}for(const k of ['ies','titulacao','formacao','semestre','uc']){
-    const el=$('eqFilter_'+k),v=el.value,values=[...new Set((state.reference?.registros?.length?state.reference.registros:(k==='uc'?splitUC(state.rows):state.rows)).map(r=>r[k]).filter(C.present))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-    if(k==='uc'&&!state.reference?.registros?.length)values.push(...state.uc20261.map(r=>r.uc).filter(x=>C.present(x)&&!values.includes(x)));
-    el.innerHTML='<option value="">Todos</option>'+[...new Set(values)].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(values.includes(v))el.value=v;
-  }}
+  function populate(){const rows=displayRows();for(const field of B.tableFields){const k=field==='avaliacao'?'nota':field==='avaliacao_qualidade'?'qualidade':field;const el=$('eqFilter_'+k),v=el.value,opts=B.tableOptions(rows,field);el.innerHTML='<option value="">Todos</option>'+opts.map(x=>`<option value="${esc(x)}">${esc(field==='data_desligamento'&&/^\d{4}-\d{2}-\d{2}$/.test(x)?date(x):x)}</option>`).join('');if(opts.includes(v))el.value=v;}}
   async function readManual(){
     const {data,error}=await window.biSupabase.from('bi_professores_notas_manuais').select('vinculo_id,nota,atualizado_em');
     if(error)throw error;state.manual=new Map((data||[]).map(x=>[String(x.vinculo_id),x]));state.manualReady=true;
@@ -84,8 +81,8 @@
   function sourceLink(r){return r.monday_item_id?`<a href="https://anima-educacao.monday.com/boards/${A.BOARD}/pulses/${encodeURIComponent(r.monday_item_id)}" target="_blank" rel="noopener noreferrer">Abrir avaliação</a>`:`Exportação Excel · resposta ${cell(r.nome_item)}`;}
   function evaluationRows(f){
     const q=C.norm(f.search),linkFilters={...f,search:''};
-    const validEmails=new Set(C.filter(splitUC(state.enriched),linkFilters).filter(r=>!f.nq||(isNQ(r)===(f.nq==='sim'))).map(r=>C.email(r.email)));
-    const hasLinkFilter=['ies','titulacao','formacao','semestre','uc','status'].some(k=>f[k]);
+    const validEmails=new Set(B.tableFilter(displayRows(),tableFilters(linkFilters)).map(r=>C.email(r.email)));
+    const hasLinkFilter=Object.entries(linkFilters).some(([k,v])=>k!=='search'&&k!=='avaliacao'&&!!v);
     return state.evaluated.filter(r=>{
       if($('eqMatch').value&&r.reconhecimento!==$('eqMatch').value)return false;
       if(f.avaliacao==='sem')return false;
@@ -105,7 +102,7 @@
   function render(){
     reconcile();sourceInfo();const f=filters(),base=C.filter(splitUC(state.enriched),f),rows=base.filter(r=>!f.nq||(isNQ(r)===(f.nq==='sim'))),catalog=C.filter(catalogRows(),f).filter(r=>!f.nq||f.nq==='nao'),s=C.stats([...new Map(rows.map(r=>[String(r.vinculo_id),r])).values()]),evaluations=evaluationRows(f);
     $('eqSyncMonday').disabled=!state.sourceReady||!!state.syncPending;
-    const sheet=displayRows().filter(r=>{if(!r._published)return [...rows,...catalog].some(x=>x.vinculo_id===r.vinculo_id&&x.uc===r.uc);return B.filter([{...r,origens:[r.origem]}],{...f,avaliacao:f.nota,avaliacao_qualidade:f.qualidade}).length&&(!f.nq||(isNQ(r)===(f.nq==='sim')))&&(!f.avaliacao||(f.avaliacao==='com')===!!r.atuacoes.length);}), stats=state.reference?.registros?.length?B.bankStats(sheet):s;const list=state.tab==='avaliacao'?evaluations:state.tab==='cadastro'?sheet:rows,pages=Math.max(1,Math.ceil(list.length/state.size));state.page=Math.max(1,Math.min(state.page,pages));
+    const sheet=B.tableFilter(displayRows(),tableFilters(f)), stats=B.bankStats(sheet);const list=state.tab==='avaliacao'?evaluations:state.tab==='cadastro'?sheet:rows,pages=Math.max(1,Math.ceil(list.length/state.size));state.page=Math.max(1,Math.min(state.page,pages));
     for(const [id,value] of Object.entries({eqPeople:stats.people,eqLinks:stats.links,eqActive:stats.active,eqDeparted:stats.departed}))$(id).textContent=value;
     const recognized=new Set(evaluations.filter(r=>r.email).map(r=>r.email)).size;
     $('eqCount').textContent=state.tab==='uc20261'?`${list.length} UC(s) 2026.1 identificadas na Monday` :state.tab==='avaliacao'?`${evaluations.length} avaliação(ões) · ${recognized} docente(s) reconhecido(s) · ${evaluations.filter(r=>!r.email).length} sem vínculo automático`:`${stats.people} docente(s) · ${stats.links} vínculo(s) · ${sheet.length} linha(s) na tabela`;

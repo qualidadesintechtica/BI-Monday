@@ -1596,16 +1596,25 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
         <section id="eqFilters" class="eq-filters" aria-labelledby="eqFiltersTitle">
           <h3 id="eqFiltersTitle">Pesquisa e filtros</h3>
           <div class="eq-filter-grid">
-            <label class="eq-wide">Pesquisar docente, e-mail, UC ou formação<input id="eqSearch" type="search" placeholder="Digite um nome ou termo…"></label>
-            <label>Origem<select id="eqFilter_origem"><option value="">Todos</option></select></label><label>É do NQ<select id="eqFilter_nq"><option value="">Todos</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
-            <label>IES<select id="eqFilter_ies"><option value="">Todos</option></select></label>
-            <label>Vínculo<select id="eqFilter_status"><option value="">Todos</option><option value="ativo">Ativo</option><option value="desligado">Desligado</option><option value="agendado">Desligamento agendado</option><option value="nao-informado">Não informado</option></select></label>
-            <label>Avaliação NQ<select id="eqFilter_nota"><option value="">Todas</option></select></label><label>Avaliação Qualidade<select id="eqFilter_qualidade"><option value="">Todas</option></select></label><label>Área de formação<select id="eqFilter_formacao"><option value="">Todos</option></select></label>
+            <label class="eq-wide">Pesquisar no banco<input id="eqSearch" type="search" placeholder="Digite um nome ou termo…"></label>
+            <label>Docente validador<select id="eqFilter_docente"><option value="">Todos</option></select></label>
+            <label>IES de vínculo<select id="eqFilter_ies"><option value="">Todos</option></select></label>
+            <label>Origem<select id="eqFilter_origem"><option value="">Todos</option></select></label>
+            <label>Vínculo ativo<select id="eqFilter_status"><option value="">Todos</option><option value="ativo">Sim</option><option value="desligado">Não</option><option value="externo">Externo</option><option value="agendado">Desligamento agendado</option><option value="nao-informado">Não informado</option></select></label>
+            <label>Data de desligamento<select id="eqFilter_data_desligamento"><option value="">Todos</option></select></label>
+            <label>Tempo de desligamento<select id="eqFilter_tempo"><option value="">Todos</option><option value="ate">Até 547 dias</option><option value="acima">Maior que 547 dias</option><option value="externo">Externo</option><option value="sem-data">Sem data / agendado</option></select></label>
+            <label>E-mail institucional<select id="eqFilter_email"><option value="">Todos</option></select></label>
+            <label>Área de formação<select id="eqFilter_formacao"><option value="">Todos</option></select></label>
             <label>Titulação máxima<select id="eqFilter_titulacao"><option value="">Todos</option></select></label>
-            <label>Semestre de validação<select id="eqFilter_semestre"><option value="">Todos</option></select></label>
-            <label>Avaliação da atuação<select id="eqFilter_avaliacao"><option value="">Todas</option><option value="com">Com avaliação</option><option value="sem">Sem avaliação</option></select></label>
+            <label>Lattes<select id="eqFilter_lattes"><option value="">Todos</option><option value="com">Com link válido</option><option value="sem">Sem link válido</option></select></label>
+            <label>Unidade curricular<select id="eqFilter_uc"><option value="">Todos</option></select></label>
+            <label>Semestre<select id="eqFilter_semestre"><option value="">Todos</option></select></label>
+            <label>Avaliação NQ<select id="eqFilter_nota"><option value="">Todos</option></select></label>
+            <label>Avaliação Qualidade em Experiência de Aprendizagem Digital<select id="eqFilter_qualidade"><option value="">Todos</option></select></label>
+            <label>Comentários<select id="eqFilter_comentarios"><option value="">Todos</option><option value="com">Com comentários</option><option value="sem-obs">Sem observações</option><option value="na">Não se aplica</option><option value="sem-dados">Sem dados de avaliação</option><option value="sem">Não informado</option></select></label>
+            <label>É do NQ<select id="eqFilter_nq"><option value="">Todos</option><option value="sim">Sim</option><option value="nao">Não</option><option value="desconhecido">Não informado</option></select></label>
+            <label>Avaliação da atuação<select id="eqFilter_avaliacao"><option value="">Todos</option><option value="com">Com avaliação</option><option value="sem">Sem avaliação</option></select></label>
             <label id="eqMatchLabel" hidden>Reconhecimento do nome<select id="eqMatch"><option value="">Todos</option><option value="reconhecido">Reconhecidos</option><option value="sem-cadastro">Sem cadastro correspondente</option><option value="ambiguo">Nomes ambíguos</option></select></label>
-            <label class="eq-wide">Unidade curricular validada<select id="eqFilter_uc"><option value="">Todos</option></select></label>
           </div>
           <div class="eq-form-actions"><button id="eqReset" type="button">Limpar filtros</button></div>
         </section>
@@ -1668,8 +1677,8 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
   <script defer src="js/recursos.js?v=20261013-v25-46-66-carregamento"></script>
   <script defer src="js/equipe-core.js?v=20261022-v25-46-71-equipe"></script>
   <script defer src="js/equipe-atuacao-core.js?v=20261022-v25-46-71-equipe"></script>
-  <script defer src="js/equipe-banco.js?v=20261211"></script>
-  <script defer src="js/equipe.js?v=20261211-banco"></script>
+  <script defer src="js/equipe-banco.js?v=20261211-filtros2"></script>
+  <script defer src="js/equipe.js?v=20261211-filtros2"></script>
   <script defer src="js/config.js?v=20261209-perfis-bi-1"></script>
 
   <script defer src="js/supabase.js?v=20260901-v20-ordenacao-colunas"></script>

@@ -246,5 +246,23 @@
     if (records.length>10000) throw new Error('Limite de 10.000 linhas por referência.');
     return {rows:records,skipped,invalidDates};
   }
-  return {statusLabels,filterFields,values,options,filter,indexReference,expandRows,publishedRows,bankStats,csvMatrix,parseReference,status,unique};
+  // Filtros da tabela: usam os mesmos valores apresentados ao usuário.
+  const tableFields=['docente','ies','origem','email','formacao','titulacao','uc','semestre','avaliacao','avaliacao_qualidade','data_desligamento'];
+  const tableValue=(r,k)=>k==='origem'?(r.origem||(r['É do NQ']==='Sim'?'NQ':'')):r[k];
+  const tableLabel=(r,k)=>filled(tableValue(r,k))?C.text(tableValue(r,k)):noData;
+  function tableOptions(rows,k){return unique(rows.map(r=>tableLabel(r,k)));}
+  function tableFilter(rows,f,reference=C.today()){
+    const q=C.norm(f.search);
+    return rows.filter(r=>{
+      if(f.status&&status(r,reference)!==f.status)return false;
+      if(f.tempo){const d=C.elapsed(r,reference),v=status(r,reference)==='externo'?'externo':d===null?'sem-data':d>547?'acima':'ate';if(v!==f.tempo)return false;}
+      if(f.lattes&&Boolean(C.safeURL(r.lattes))!==(f.lattes==='com'))return false;
+      if(f.comentarios){const c=C.norm(r.comentarios),v=!filled(c)?'sem':c==='nao se aplica'?'na':c==='sem dados de avaliacao'?'sem-dados':/^sem observacoes[.]?$/.test(c)?'sem-obs':'com';if(v!==f.comentarios)return false;}
+      if(!tableFields.every(k=>!f[k]||C.norm(tableLabel(r,k))===C.norm(f[k])))return false;
+      if(f.nq){const v=!r.vinculo_id||r._catalog20261?'desconhecido':r['É do NQ']==='Sim'?'sim':'nao';if(v!==f.nq)return false;}
+      if(f.atuacao&&Boolean(r.atuacoes?.length)!==(f.atuacao==='com'))return false;
+      return !q||C.norm([...tableFields.map(k=>tableValue(r,k)),r.comentarios,r.lattes,r._conteudista].join(' ')).includes(q);
+    });
+  }
+  return {tableFields,tableOptions,tableFilter,statusLabels,filterFields,values,options,filter,indexReference,expandRows,publishedRows,bankStats,csvMatrix,parseReference,status,unique};
 });
