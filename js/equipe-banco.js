@@ -223,7 +223,9 @@
     matrix.slice(header+1).forEach((row, offset)=>{
       if (!row.some(C.present)) return;
       const record = Object.fromEntries(indexes.map(([field,i])=>[field,C.text(row[i])]));
-      record.email = C.email(record.email);
+      const rawEmail = C.email(record.email);
+      const candidates = rawEmail.match(/[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}/gi)||[];
+      record.email = candidates.find(e=>/@(?:ulife|animaeducacao)\.com\.br$/i.test(e))||candidates[0]||rawEmail;
       record.vinculo_ref = C.norm(record.vinculo_ref);
       if (!filled(record.uc)) record.uc = '—';
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(record.email) || !record.docente || !record.ies || !/^\d{4}\.\d+$/.test(record.semestre)) {

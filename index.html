@@ -1597,10 +1597,10 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
           <h3 id="eqFiltersTitle">Pesquisa e filtros</h3>
           <div class="eq-filter-grid">
             <label class="eq-wide">Pesquisar docente, e-mail, UC ou formação<input id="eqSearch" type="search" placeholder="Digite um nome ou termo…"></label>
-            <label>É do NQ<select id="eqFilter_nq"><option value="">Todos</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
+            <label>Origem<select id="eqFilter_origem"><option value="">Todos</option></select></label><label>É do NQ<select id="eqFilter_nq"><option value="">Todos</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>
             <label>IES<select id="eqFilter_ies"><option value="">Todos</option></select></label>
             <label>Vínculo<select id="eqFilter_status"><option value="">Todos</option><option value="ativo">Ativo</option><option value="desligado">Desligado</option><option value="agendado">Desligamento agendado</option><option value="nao-informado">Não informado</option></select></label>
-            <label>Área de formação<select id="eqFilter_formacao"><option value="">Todos</option></select></label>
+            <label>Avaliação NQ<select id="eqFilter_nota"><option value="">Todas</option></select></label><label>Avaliação Qualidade<select id="eqFilter_qualidade"><option value="">Todas</option></select></label><label>Área de formação<select id="eqFilter_formacao"><option value="">Todos</option></select></label>
             <label>Titulação máxima<select id="eqFilter_titulacao"><option value="">Todos</option></select></label>
             <label>Semestre de validação<select id="eqFilter_semestre"><option value="">Todos</option></select></label>
             <label>Avaliação da atuação<select id="eqFilter_avaliacao"><option value="">Todas</option><option value="com">Com avaliação</option><option value="sem">Sem avaliação</option></select></label>
@@ -1611,9 +1611,9 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
         </section>
         <div id="eqCount" class="table-counter" role="status" aria-live="polite">--</div>
         <section id="eqPanelCadastro" role="tabpanel" aria-labelledby="eqTabCadastro" data-eq-panel="cadastro">
-          <p class="eq-muted">Uma linha por docente, IES, UC e semestre. UCs de 2026.1 sem revisor comprovado aparecem nesta mesma tabela como catálogo da Monday, sem atribuição a um professor. As avaliações são gerais do docente e aparecem automaticamente quando o nome em “Revisores - NQ” corresponde a um único cadastro. Tempo de desligamento em dias corridos, pela data de Brasília.</p>
+          <p class="eq-muted">A referência publicada segue as linhas da planilha. Informações complementares do BI aparecem nas últimas colunas quando há vínculo único. Sem referência publicada, é exibido o cadastro do BI.</p>
           <div class="table-card"><div class="table-scroll"><table class="data-table">
-            <thead><tr><th>Docente validador</th><th>É do NQ</th><th>IES de vínculo</th><th>Vínculo ativo</th><th>Data de desligamento</th><th>Tempo de desligamento</th><th>E-mail institucional</th><th>Área de formação</th><th>Titulação máxima</th><th>Lattes</th><th>Unidade curricular validada</th><th>Semestre de validação</th><th>Avaliação da atuação / nota manual 2026.2</th><th>Comentários</th></tr></thead>
+            <thead><tr><th>Docente validador</th><th>IES de vínculo</th><th>Origem</th><th>Vínculo ativo</th><th>Data de desligamento</th><th>Tempo de desligamento</th><th>E-mail institucional</th><th>Área de formação</th><th>Titulação máxima</th><th>Lattes</th><th>Unidade curricular validada</th><th>Semestre de validação</th><th>Avaliação NQ</th><th>Avaliação Qualidade em Experiência de Aprendizagem Digital</th><th>Comentários</th><th>É do NQ</th><th>Avaliação da atuação / nota manual 2026.2</th></tr></thead>
             <tbody id="eqBody"></tbody>
           </table></div></div>
         </section>
@@ -1629,7 +1629,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
             <h3>Atualizar o Banco de Professores</h3>
             <p class="eq-muted">Selecione o Excel e confira a prévia antes de importar. Para o cadastro completo, use a estrutura da aba Banco. Para desligamentos, bastam E-MAIL INSTITUCIONAL e DATA DE DESLIGAMENTO. Inclua IES DE VINCULO para atualizar somente aquela instituição; sem IES, todos os vínculos do e-mail serão atualizados. Datas vazias são ignoradas. Campos vazios do cadastro preservam avaliações e datas existentes.</p>
             <div class="eq-filter-grid">
-              <label>Tipo de atualização<select id="eqMode"><option value="cadastro">Cadastro completo e vínculos</option><option value="desligamentos">Somente datas de desligamento</option><option value="atuacao">Avaliações — exportação da Monday</option></select></label>
+              <label>Tipo de atualização<select id="eqMode"><option value="referencia">Referência do Banco de Validadores</option><option value="cadastro">Cadastro completo e vínculos</option><option value="desligamentos">Somente datas de desligamento</option><option value="atuacao">Avaliações — exportação da Monday</option></select></label>
               <label>Arquivo Excel<input id="eqFile" type="file" accept=".xlsx,.xls,.csv"></label>
               <label>Aba da planilha<select id="eqSheet"><option value="">Selecione um arquivo</option></select></label>
             </div>
@@ -1668,7 +1668,8 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
   <script defer src="js/recursos.js?v=20261013-v25-46-66-carregamento"></script>
   <script defer src="js/equipe-core.js?v=20261022-v25-46-71-equipe"></script>
   <script defer src="js/equipe-atuacao-core.js?v=20261022-v25-46-71-equipe"></script>
-  <script defer src="js/equipe.js?v=20261209-uc-individual-1"></script>
+  <script defer src="js/equipe-banco.js?v=20261211"></script>
+  <script defer src="js/equipe.js?v=20261211-banco"></script>
   <script defer src="js/config.js?v=20261209-perfis-bi-1"></script>
 
   <script defer src="js/supabase.js?v=20260901-v20-ordenacao-colunas"></script>

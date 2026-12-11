@@ -1,12 +1,12 @@
 (function(){
   'use strict';
-  const C=window.BIEquipeCore,A=window.BIAtuacaoCore,$=id=>document.getElementById(id);
+  const C=window.BIEquipeCore,A=window.BIAtuacaoCore,B=window.BIEquipeBanco,$=id=>document.getElementById(id);
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const cell=v=>esc(C.present(v)?v:'—'),date=v=>v?v.split('-').reverse().join('/'):'—';
   const rating=v=>v===null||v===undefined?'Não informada':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:4});
   const labels={ativo:'Ativo',desligado:'Desligado',agendado:'Desligamento agendado','nao-informado':'Não informado'};
   const matchLabels={reconhecido:'Reconhecido automaticamente','sem-cadastro':'Sem cadastro correspondente',ambiguo:'Mais de um cadastro com este nome'};
-  const state={rows:[],source:null,responses:[],evaluated:[],enriched:[],sourceReady:false,loaded:false,pending:null,syncPending:null,lastAttempt:0,bound:false,tab:'cadastro',page:1,size:25,workbook:null,preview:null,file:null,saving:false,uc20261:[],manual:new Map(),manualReady:false};
+  const state={reference:null,referenceReady:false,rows:[],source:null,responses:[],evaluated:[],enriched:[],sourceReady:false,loaded:false,pending:null,syncPending:null,lastAttempt:0,bound:false,tab:'cadastro',page:1,size:25,workbook:null,preview:null,file:null,saving:false,uc20261:[],manual:new Map(),manualReady:false};
   const freshness=15*60*1000;
   function message(id,text,error=false){$(id).textContent=text;$(id).dataset.error=String(error);}
   function failure(error,source=false){
@@ -15,10 +15,16 @@
     return error?.message||'Não foi possível carregar os dados. Tente novamente.';
   }
   const isNQ=r=>r['É do NQ']==='Sim';
-  function filters(){const f={search:$('eqSearch').value,nq:$('eqFilter_nq').value};for(const k of ['ies','titulacao','formacao','semestre','uc','status','avaliacao'])f[k]=$('eqFilter_'+k).value;return f;}
-  function populate(){for(const k of ['ies','titulacao','formacao','semestre','uc']){
-    const el=$('eqFilter_'+k),v=el.value,values=[...new Set((k==='uc'?splitUC(state.rows):state.rows).map(r=>r[k]).filter(C.present))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-    if(k==='uc')values.push(...state.uc20261.map(r=>r.uc).filter(x=>C.present(x)&&!values.includes(x)));
+  function filters(){const f={search:$('eqSearch').value,nq:$('eqFilter_nq').value};for(const k of ['ies','titulacao','formacao','semestre','uc','status','avaliacao','origem','nota','qualidade'])f[k]=$('eqFilter_'+k).value;return f;}
+  function displayRows(){
+    if(!state.reference?.registros?.length)return [...splitUC(state.enriched),...catalogRows()];
+    const index=B.indexReference(splitUC(state.enriched));
+    return state.reference.registros.map(r=>{const matches=index.get(JSON.stringify([C.email(r.email),C.norm(r.docente),C.norm(r.ies),r.uc==='—'?'':C.norm(r.uc),C.text(r.semestre)]))||[];const old=matches.length===1?matches[0]:{};return {...old,...r,atuacoes:old.atuacoes||[],_published:true};});
+  }
+  async function readReference(){const {data,error}=await window.biSupabase.from('bi_professores_referencia').select('*').eq('id',true).maybeSingle();if(error)throw error;state.reference=data;state.referenceReady=!!data;}
+  function populate(){for(const [k,field] of [['origem','origem'],['nota','avaliacao'],['qualidade','avaliacao_qualidade']]){const el=$('eqFilter_'+k),v=el.value,opts=B.unique(displayRows().map(r=>r[field]));el.innerHTML='<option value="">Todos</option>'+opts.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(opts.includes(v))el.value=v;}for(const k of ['ies','titulacao','formacao','semestre','uc']){
+    const el=$('eqFilter_'+k),v=el.value,values=[...new Set((state.reference?.registros?.length?state.reference.registros:(k==='uc'?splitUC(state.rows):state.rows)).map(r=>r[k]).filter(C.present))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+    if(k==='uc'&&!state.reference?.registros?.length)values.push(...state.uc20261.map(r=>r.uc).filter(x=>C.present(x)&&!values.includes(x)));
     el.innerHTML='<option value="">Todos</option>'+[...new Set(values)].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');if(values.includes(v))el.value=v;
   }}
   async function readManual(){
@@ -99,16 +105,15 @@
   function render(){
     reconcile();sourceInfo();const f=filters(),base=C.filter(splitUC(state.enriched),f),rows=base.filter(r=>!f.nq||(isNQ(r)===(f.nq==='sim'))),catalog=C.filter(catalogRows(),f).filter(r=>!f.nq||f.nq==='nao'),s=C.stats([...new Map(rows.map(r=>[String(r.vinculo_id),r])).values()]),evaluations=evaluationRows(f);
     $('eqSyncMonday').disabled=!state.sourceReady||!!state.syncPending;
-    const list=state.tab==='avaliacao'?evaluations:state.tab==='cadastro'?[...rows,...catalog]:rows,pages=Math.max(1,Math.ceil(list.length/state.size));state.page=Math.max(1,Math.min(state.page,pages));
-    for(const [id,value] of Object.entries({eqPeople:s.people,eqLinks:s.links,eqActive:s.active,eqDeparted:s.departed}))$(id).textContent=value;
+    const sheet=displayRows().filter(r=>{if(!r._published)return [...rows,...catalog].some(x=>x.vinculo_id===r.vinculo_id&&x.uc===r.uc);return B.filter([{...r,origens:[r.origem]}],{...f,avaliacao:f.nota,avaliacao_qualidade:f.qualidade}).length&&(!f.nq||(isNQ(r)===(f.nq==='sim')))&&(!f.avaliacao||(f.avaliacao==='com')===!!r.atuacoes.length);}), stats=state.reference?.registros?.length?B.bankStats(sheet):s;const list=state.tab==='avaliacao'?evaluations:state.tab==='cadastro'?sheet:rows,pages=Math.max(1,Math.ceil(list.length/state.size));state.page=Math.max(1,Math.min(state.page,pages));
+    for(const [id,value] of Object.entries({eqPeople:stats.people,eqLinks:stats.links,eqActive:stats.active,eqDeparted:stats.departed}))$(id).textContent=value;
     const recognized=new Set(evaluations.filter(r=>r.email).map(r=>r.email)).size;
-    $('eqCount').textContent=state.tab==='uc20261'?`${list.length} UC(s) 2026.1 identificadas na Monday` :state.tab==='avaliacao'?`${evaluations.length} avaliação(ões) · ${recognized} docente(s) reconhecido(s) · ${evaluations.filter(r=>!r.email).length} sem vínculo automático`:`${s.people} docente(s) · ${s.links} vínculo(s) cadastrados · ${catalog.length} UC(s) 2026.1 sem revisor identificado · ${state.sourceReady?s.evaluated+' docente(s) com avaliação':'avaliações indisponíveis'}`;
+    $('eqCount').textContent=state.tab==='uc20261'?`${list.length} UC(s) 2026.1 identificadas na Monday` :state.tab==='avaliacao'?`${evaluations.length} avaliação(ões) · ${recognized} docente(s) reconhecido(s) · ${evaluations.filter(r=>!r.email).length} sem vínculo automático`:`${stats.people} docente(s) · ${stats.links} vínculo(s) · ${sheet.length} linha(s) na tabela`;
     const visible=list.slice((state.page-1)*state.size,state.page*state.size);
     if(state.tab==='cadastro')$('eqBody').innerHTML=visible.map(r=>{
-      if(r._catalog20261)return `<tr><td><strong>Revisor não identificado</strong><div class="eq-muted">Catálogo Monday; conteudista: ${cell(r._conteudista)}</div></td><td>Não</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>${cell(r.uc)}</td><td>2026.1</td><td>Não se aplica (2026.1)</td><td>Não se aplica (2026.1)</td></tr>`;
-      const st=C.state(r),days=C.elapsed(r),manual=state.manual.get(String(r.vinculo_id)),manualInput=String(r.semestre||'').trim()==='2026.2' && !r.atuacoes.length ? (r._links||[r]).map(link=>{const saved=state.manual.get(String(link.vinculo_id));return `<div class="eq-manual"><label>${r._links?`UC: ${cell(link.uc)} · `:''}${r._groupedUC?'Nota do vínculo agrupado':'Nota manual'} (0–10) <input type="number" min="0" max="10" step="0.01" data-eq-nota="${esc(link.vinculo_id)}" value="${saved?.nota??''}" style="width:90px"></label> <button type="button" data-eq-save="${esc(link.vinculo_id)}">Salvar</button></div>`;}).join(''):'',av=String(r.semestre||'').trim()==='2026.1'?'Não se aplica (2026.1)':!state.sourceReady?'Avaliações indisponíveis':r.atuacoes.length?r.atuacoes.map(a=>`<div class="eq-response">P1: ${rating(a.media_p1)}<br><small>${cell(a.avaliador)}</small></div>`).join(''):(manualInput||'Sem avaliação vinculada');
-      return `<tr><td>${cell(r.docente)}</td><td>${isNQ(r)?'Sim':'Não'}</td><td>${cell(r.ies)}</td><td><span class="eq-badge ${st}">${labels[st]}</span></td><td>${date(r.data_desligamento)}</td><td>${days===null?(st==='agendado'?'Ainda não iniciado':'—'):`${days} dia(s)`}</td><td>${cell(r.email)}</td><td>${cell(r.formacao)}</td><td>${cell(r.titulacao)}</td><td>${C.safeURL(r.lattes)?`<a href="${esc(C.safeURL(r.lattes))}" target="_blank" rel="noopener noreferrer">Abrir Lattes</a>`:'—'}</td><td>${cell(r.uc)}</td><td>${cell(r.semestre)}</td><td>${av}</td><td>${String(r.semestre||'').trim()==='2026.1'?'Não se aplica (2026.1)':(comments(r.atuacoes)||'—')}</td></tr>`;
-    }).join('')||'<tr><td colspan="14">Nenhum vínculo encontrado. Ajuste os filtros ou importe o cadastro.</td></tr>';
+      const st=B.status(r),days=C.elapsed(r),manual=state.manual.get(String(r.vinculo_id)),manualInput=String(r.semestre||'').trim()==='2026.2' && r.vinculo_id && !r._catalog20261 && !r.atuacoes.length ? (r._links||[r]).map(link=>{const saved=state.manual.get(String(link.vinculo_id));return `<div class="eq-manual"><label>${r._links?`UC: ${cell(link.uc)} · `:''}${r._groupedUC?'Nota do vínculo agrupado':'Nota manual'} (0–10) <input type="number" min="0" max="10" step="0.01" data-eq-nota="${esc(link.vinculo_id)}" value="${saved?.nota??''}" style="width:90px"></label> <button type="button" data-eq-save="${esc(link.vinculo_id)}">Salvar</button></div>`;}).join(''):'',av=String(r.semestre||'').trim()==='2026.1'?'Não se aplica (2026.1)':!state.sourceReady?'Avaliações indisponíveis':r.atuacoes.length?r.atuacoes.map(a=>`<div class="eq-response">P1: ${rating(a.media_p1)}<br><small>${cell(a.avaliador)}</small></div>`).join(''):(manualInput||'Sem avaliação vinculada');
+      return `<tr><td>${r._catalog20261?'Revisor não identificado':cell(r.docente)}</td><td>${cell(r.ies)}</td><td>${cell(r.origem||(isNQ(r)?'NQ':''))}</td><td>${cell(B.statusLabels[st])}</td><td>${date(r.data_desligamento)}</td><td>${days===null?'—':`${days} dia(s)`}</td><td>${cell(r.email)}</td><td>${cell(r.formacao)}</td><td>${cell(r.titulacao)}</td><td>${C.safeURL(r.lattes)?`<a href="${esc(C.safeURL(r.lattes))}" target="_blank" rel="noopener noreferrer">Abrir Lattes</a>`:'—'}</td><td>${cell(r.uc)}</td><td>${cell(r.semestre)}</td><td>${cell(r.avaliacao)}</td><td>${cell(r.avaliacao_qualidade)}</td><td>${cell(r.comentarios)}${comments(r.atuacoes)}</td><td>${r.vinculo_id&&!r._catalog20261?(isNQ(r)?'Sim':'Não'):'—'}</td><td>${av}</td></tr>`;
+    }).join('')||'<tr><td colspan="17">Nenhum vínculo encontrado. Ajuste os filtros ou importe o cadastro.</td></tr>';
     if(state.tab==='cadastro')$('eqBody').querySelectorAll('[data-eq-save]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.eqSave;saveManual(id,button.closest('.eq-manual')?.querySelector('[data-eq-nota]')?.value,button);}));
     if(state.tab==='avaliacao')$('eqEvaluationBody').innerHTML=visible.map(r=>`<tr><td>${cell(r.revisor)}</td><td><span class="eq-badge ${r.reconhecimento==='reconhecido'?'ativo':'agendado'}">${matchLabels[r.reconhecimento]}</span>${r.email?`<div>${cell(r.docente)}<br>${cell(r.email)}</div>`:''}</td><td>${cell(r.avaliador)}</td><td>${rating(r.media_p1)}</td><td>${rating(r.avaliacao_geral)}</td><td>${rating(r.recomendacao)}</td><td>${criteria(r)}</td><td>${cell(r.comentarios)}</td><td>${sourceLink(r)}</td></tr>`).join('')||`<tr><td colspan="9">${state.sourceReady?'Nenhuma avaliação encontrada. Ajuste os filtros ou atualize a fonte.':'Avaliações indisponíveis. Confira a mensagem acima.'}</td></tr>`;
     $('eqPageInfo').textContent=`Página ${state.page} de ${pages}`;$('eqPrev').disabled=state.page<=1;$('eqNext').disabled=state.page>=pages;$('eqPager').hidden=state.tab==='importar';
@@ -153,7 +158,7 @@
         state.rows=rows;
         message('eqMessage','Não foi possível conferir as UCs na fonte oficial: '+failure(error),true);
       }
-      state.loaded=true;populate();
+      state.loaded=true;reconcile();try{await readReference();}catch(e){state.referenceReady=false;message('eqMessage','Referência indisponível: '+failure(e),true);}populate();
       try{await readManual();}catch(error){state.manualReady=false;message('eqMessage','Notas manuais indisponíveis: '+failure(error),true);}
       try{await readUC20261();populate();}catch(error){state.uc20261=[];message('eqMessage','Não foi possível ler o catálogo 2026.1: '+failure(error),true);}
       try{await readEvaluations();message('eqMondayMessage','');}catch(error){state.sourceReady=false;message('eqMondayMessage',failure(error,true),true);}
@@ -165,10 +170,11 @@
     state.preview=null;$('eqCommit').disabled=true;$('eqPreview').innerHTML='';$('eqImportSummary').textContent='';$('eqImportErrors').textContent='';
     if(!state.workbook)return;
     try{
-      const sheet=state.workbook.Sheets[$('eqSheet').value],matrix=window.XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:true,blankrows:true});
-      const origin=window.XLSX.utils.decode_range(sheet['!ref']||'A1').s;
+      const sheet=state.workbook.Sheets[$('eqSheet').value],matrix=state.csvMatrix||window.XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:true,blankrows:true});
+      const origin=state.csvMatrix?{r:0,c:0}:window.XLSX.utils.decode_range(sheet['!ref']||'A1').s;
       for(const [address,c] of Object.entries(sheet))if(c?.t==='e'){const p=window.XLSX.utils.decode_cell(address),i=p.r-origin.r,j=p.c-origin.c;if(matrix[i])matrix[i][j]=c.w||'#ERRO';}
       const atuacao=$('eqMode').value==='atuacao';
+      if($('eqMode').value==='referencia'){const r=B.parseReference(matrix,!!state.workbook.Workbook?.WBProps?.date1904);state.preview={...r,errors:[],version:state.reference?.versao};$('eqImportSummary').textContent=`${r.rows.length} linhas válidas; ${r.skipped.length} ignoradas; ${r.invalidDates.length} datas inválidas.`;$('eqPreviewNote').textContent='Linhas ignoradas: '+r.skipped.join(', ');$('eqCommit').disabled=!state.referenceReady||!!r.skipped.length||!!r.invalidDates.length;return;}
       const result=atuacao?A.parseExcel(matrix):C.parseRows(matrix,$('eqMode').value,!!state.workbook.Workbook?.WBProps?.date1904,state.rows);
       state.preview={...result,version:state.source?.versao??null};
       $('eqImportSummary').textContent=`${result.rows.length} registro(s) · ${result.people} docente(s) · ${result.skipped.length} linha(s) ignorada(s) · ${result.errors.length} erro(s).`;
@@ -182,14 +188,15 @@
     }catch(error){message('eqImportErrors',error.message,true);}
   }
   async function openFile(){
-    state.workbook=null;state.preview=null;state.file=$('eqFile').files?.[0]||null;$('eqCommit').disabled=true;message('eqImportErrors','');$('eqPreview').innerHTML='';$('eqImportSummary').textContent='';if(!state.file)return;
-    try{if(state.file.size>10*1024*1024)throw new Error('Use um Excel de até 10 MB.');await window.biCarregarRecurso('excel');state.workbook=window.XLSX.read(await state.file.arrayBuffer(),{type:'array',cellDates:false});const names=state.workbook.SheetNames;if(!names?.length)throw new Error('A planilha não contém abas.');$('eqSheet').innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');$('eqSheet').value=names.find(n=>C.norm(n)==='banco')||names[0];preview();}catch(error){message('eqImportErrors',error.message,true);}
+    state.csvMatrix=null;state.workbook=null;state.preview=null;state.file=$('eqFile').files?.[0]||null;$('eqCommit').disabled=true;message('eqImportErrors','');$('eqPreview').innerHTML='';$('eqImportSummary').textContent='';if(!state.file)return;
+    try{if(state.file.size>10*1024*1024)throw new Error('Use um Excel de até 10 MB.');if(/\.csv$/i.test(state.file.name)&&$('eqMode').value==='referencia'){state.csvMatrix=B.csvMatrix(await state.file.arrayBuffer());state.workbook={Sheets:{Banco:{}}};$('eqSheet').innerHTML='<option value="Banco">Banco</option>';preview();return;}await window.biCarregarRecurso('excel');state.workbook=window.XLSX.read(await state.file.arrayBuffer(),{type:'array',cellDates:false});const names=state.workbook.SheetNames;if(!names?.length)throw new Error('A planilha não contém abas.');$('eqSheet').innerHTML=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');$('eqSheet').value=names.find(n=>C.norm(n)==='banco')||names[0];preview();}catch(error){message('eqImportErrors',error.message,true);}
   }
-  function lockImport(on){state.saving=on;for(const id of ['eqFile','eqMode','eqSheet'])$(id).disabled=on;$('eqCommit').disabled=on||!state.preview||!!state.preview.errors.length;}
+  function lockImport(on){state.saving=on;for(const id of ['eqFile','eqMode','eqSheet'])$(id).disabled=on;$('eqCommit').disabled=on||!state.preview||!!state.preview.errors.length||($('eqMode').value==='referencia'&&(!state.referenceReady||!!state.preview.skipped.length||!!state.preview.invalidDates.length));}
   async function commit(){
-    if(state.saving||!state.preview?.rows.length||state.preview.errors.length)return;lockImport(true);let saved=false;
+    if(state.saving||!state.preview?.rows.length||state.preview.errors.length||state.preview.skipped?.length&&$('eqMode').value==='referencia')return;lockImport(true);let saved=false;
     try{
       message('eqImportErrors','');$('eqImportSummary').textContent='Salvando a importação…';const atuacao=$('eqMode').value==='atuacao';
+      if($('eqMode').value==='referencia'){const {error}=await window.biSupabase.rpc('bi_professores_publicar_referencia',{p_registros:state.preview.rows,p_versao:state.preview.version,p_arquivo:state.file.name});if(error)throw error;saved=true;state.preview=null;await load(true,{skipSync:true});$('eqImportSummary').textContent='Referência publicada.';return;}
       const args=atuacao?{p_respostas:state.preview.rows,p_fonte:'excel',p_arquivo:state.file.name,p_versao_esperada:state.preview.version}:{p_linhas:state.preview.rows,p_modo:$('eqMode').value,p_arquivo:state.file.name};
       const {data,error}=await window.biSupabase.rpc(atuacao?'bi_atuacao_publicar':'bi_validadores_importar',args);if(error)throw error;
       saved=true;state.preview=null;state.lastAttempt=Date.now();await load(true,{skipSync:true});
