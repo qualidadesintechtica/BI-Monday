@@ -86,8 +86,7 @@
     return rows.filter(row=>{
       if (filters.status && status(row,reference)!==filters.status) return false;
       if (filters.tempo) {
-        const days = C.elapsed(row,reference);
-        if ((days===null?'sem-data':days>547?'acima':'ate')!==filters.tempo) return false;
+        if ((status(row,reference)==='externo'?'externo':C.durationBand(row,reference))!==filters.tempo) return false;
       }
       if (!filterFields.every(field=>{
         if (!filters[field]) return true;
@@ -255,7 +254,7 @@
     const q=C.norm(f.search);
     return rows.filter(r=>{
       if(f.status&&status(r,reference)!==f.status)return false;
-      if(f.tempo){const d=C.elapsed(r,reference),v=status(r,reference)==='externo'?'externo':d===null?'sem-data':d>547?'acima':'ate';if(v!==f.tempo)return false;}
+      if(f.tempo){const v=status(r,reference)==='externo'?'externo':C.durationBand(r,reference);if(v!==f.tempo)return false;}
       if(f.lattes&&Boolean(C.safeURL(r.lattes))!==(f.lattes==='com'))return false;
       if(f.comentarios){const c=C.norm(r.comentarios),v=!filled(c)?'sem':c==='nao se aplica'?'na':c==='sem dados de avaliacao'?'sem-dados':/^sem observacoes[.]?$/.test(c)?'sem-obs':'com';if(v!==f.comentarios)return false;}
       if(!tableFields.every(k=>!f[k]||C.norm(tableLabel(r,k))===C.norm(f[k])))return false;

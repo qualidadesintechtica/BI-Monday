@@ -39,6 +39,30 @@
     if (!row.data_desligamento || row.data_desligamento > reference) return null;
     return Math.round((Date.parse(reference+'T00:00:00Z')-Date.parse(row.data_desligamento+'T00:00:00Z'))/86400000);
   }
+  function addMonths(date, count) {
+    const d = new Date(date+'T00:00:00Z');
+    const first = new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+count,1));
+    const last = new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
+    first.setUTCDate(Math.min(d.getUTCDate(),last));
+    return first.toISOString().slice(0,10);
+  }
+  function duration(row, reference=today()) {
+    if (elapsed(row,reference) === null) return null;
+    const start=row.data_desligamento;
+    let months=(Number(reference.slice(0,4))-Number(start.slice(0,4)))*12+Number(reference.slice(5,7))-Number(start.slice(5,7));
+    if(addMonths(start,months)>reference) months--;
+    const days=elapsed({data_desligamento:addMonths(start,months)},reference);
+    return {years:Math.floor(months/12),months:months%12,days};
+  }
+  function durationLabel(row, reference=today()) {
+    const d=duration(row,reference);
+    if(!d) return '—';
+    return `${d.years} ${d.years===1?'ano':'anos'}, ${d.months} ${d.months===1?'mês':'meses'} e ${d.days} ${d.days===1?'dia':'dias'}`;
+  }
+  function durationBand(row, reference=today()) {
+    if(elapsed(row,reference)===null) return 'sem-data';
+    return reference>addMonths(row.data_desligamento,18)?'acima':'ate';
+  }
   function safeURL(value) {
     try { const u=new URL(text(value)); return ['http:','https:'].includes(u.protocol) ? u.href : null; } catch { return null; }
   }
@@ -128,5 +152,5 @@
       departed:new Set(rows.filter(r=>state(r,reference)==='desligado').map(r=>r.email)).size,
       evaluated:new Set(rows.filter(r=>r.atuacoes?r.atuacoes.length>0:present(r.avaliacao)).map(r=>r.email)).size};
   }
-  return {text,norm,email,present,today,dateISO,active,state,elapsed,safeURL,mapping,parseRows,filter,stats};
+  return {text,norm,email,present,today,dateISO,active,state,elapsed,duration,durationLabel,durationBand,safeURL,mapping,parseRows,filter,stats};
 });
