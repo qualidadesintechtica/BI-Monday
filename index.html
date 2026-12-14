@@ -782,7 +782,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
       </section>
 
       <section id="viewIndicadoresUC" class="page-view" data-page="indicadores-uc">
-<div id="ucnRoot"></div><details id="ucnLegacy"><summary>Visão anterior — pareceres, régua e histórico de sincronização (base histórica, não acompanha os filtros acima)</summary>
+
         <div class="ucx-hero">
           <div>
             <span class="ucx-eyebrow">Núcleo de Qualidade · Unidade Curricular</span>
@@ -795,7 +795,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
           </div>
         </div>
 
-        <div class="ucx-summary-grid ucx-summary-grid-results">
+        <div id="ucxFilters" class="ucn-filters" style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0"></div><div id="ucxCoverage" class="ucx-summary-grid ucx-summary-grid-results"></div><p id="ucxBasis"></p><div class="ucx-summary-grid ucx-summary-grid-results">
           <article class="ucx-summary-neutral"><span>UCs avaliadas</span><strong id="ucxTotal">--</strong><small>com ao menos uma UA avaliada</small></article>
           <article class="ucx-summary-neutral"><span>Média geral</span><strong id="ucxMedia">--</strong><small>média dos 7 indicadores</small></article>
           <article class="ucx-result-card ucx-result-exc"><span>Excelente</span><strong id="ucxExcelente">--</strong><small>UCs com média ≥ 90%</small></article>
@@ -860,7 +860,6 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
             </table>
           </div>
         </section>
-      </details>
         </section>
 
       <section id="viewResultados" class="page-view" data-page="resultados">
@@ -1704,8 +1703,8 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
 
     <script defer src="js/reuniao-nq.js?v=20261208-acesso-restrito-2"></script>
 
-  <script defer src="js/indicadores-uc.js?v=20261209-perfis-bi-1"></script>
-  <script defer src="js/indicadores-uc-cobertura.js?v=20261207-1"></script>
+  <script defer src="js/indicadores-uc.js?v=20261214-integracao-original-2"></script>
+
   <script defer src="js/gestores-materiais.js?v=20260901-v20-ordenacao-colunas"></script>
   <script defer src="js/qualidade-importacao.js?v=20261013-v25-46-66-carregamento"></script>
   <script defer src="js/projeto-qualidade.js?v=20261009-v25-46-64-status-persistente"></script>

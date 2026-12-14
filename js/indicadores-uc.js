@@ -33,7 +33,7 @@
   const num = n => n === null || n === undefined || !Number.isFinite(Number(n)) ? "—" : Number(n).toFixed(2).replace(".", ",");
   const pontos = v => v === "Excelente" ? 1 : v === "Ótimo" ? 0.8 : v === "Suficiente" ? 0.5 : null;
   const media = a => {
-    const n = a.map(Number).filter(Number.isFinite);
+    const n = a.filter(v => v !== null && v !== undefined && v !== "").map(Number).filter(Number.isFinite);
     return n.length ? n.reduce((s, x) => s + x, 0) / n.length : null;
   };
 
@@ -111,7 +111,7 @@
   function ordenadas() {
     const q = busca.trim().toLowerCase();
     return ucs
-      .filter(uc => !q || `${uc.nome} ${uc.cod}`.toLowerCase().includes(q))
+      
       .sort((a, b) => (valorOrdem(b) ?? -1) - (valorOrdem(a) ?? -1) || (b.nota ?? -1) - (a.nota ?? -1) || a.cod.localeCompare(b.cod));
   }
 
@@ -158,7 +158,7 @@
       const b = document.createElement("button");
       b.className = "ucx-rank-row" + (uc.cod === selecionada ? " active" : "");
       b.onclick = () => { selecionada = uc.cod; render(); };
-      const pendencia = uc.uasNaoAvaliadas > 0 ? ` · ${uc.uasAvaliadas}/${uc.totalUas} UAs avaliadas` : "";
+      const pendencia = ` · ${uc.forms}/${uc.totalUas} com Forms`;
       b.innerHTML = `<span class="ucx-pos">${i + 1}</span><span class="ucx-rank-name"><b>${esc(uc.nome)}</b><small>${uc.uasAvaliadas} UA${uc.uasAvaliadas === 1 ? "" : "s"} avaliada${uc.uasAvaliadas === 1 ? "" : "s"}${pendencia}</small></span><span class="ucx-strip">${uc.porIndicador.map(m => `<i class="${nivel(m)}"></i>`).join("")}</span><strong>${num(valor)}</strong><span class="ucx-concept ${nivel(valor)}">${c ? c.slice(0, 3).toUpperCase() : "—"}</span>`;
       list.appendChild(b);
     });
@@ -167,14 +167,14 @@
   function renderDetalhe(uc) {
     if (!uc) return '<div class="ucx-empty">Selecione uma UC.</div>';
 
-    const uas = [...new Set(uc.linhas.map(l => l.ua).filter(Boolean))].sort((a, b) => a - b);
+    const uas = uc.linhas.map(l => l.ua);
     const porUA = Object.fromEntries(uc.linhas.map(l => [l.ua, l]));
     const rows = INDICADORES.map((ind, j) => {
       const cells = uas.map(u => {
         const l = porUA[u];
         const v = l ? l.valores[j] : null;
-        const p = pontos(v);
-        const label = v === "Excelente" ? "E" : v === "Ótimo" ? "Ó" : v === "Suficiente" ? "S" : "—";
+        const p = l?.scores[j] ?? null;
+        const label = p == null ? "—" : conceito(p).slice(0,1);
         return `<td><span class="ucx-cell ${nivel(p)}" title="${esc(v || "UA ainda não avaliada")}">${label}</span></td>`;
       }).join("");
       return `<tr><th>${esc(ind.curto)}<small>${ind.id} · ${esc(ind.dim)}</small></th>${cells}<td class="ucx-med">${num(uc.porIndicador[j])}</td></tr>`;
@@ -185,8 +185,8 @@
     const periodo = datas.length ? `${datas[0]}${datas.length > 1 && datas.at(-1) !== datas[0] ? ` a ${datas.at(-1)}` : ""}` : "—";
 
     return `<div class="ucx-panel-head"><div><span class="ucx-kicker">Detalhe da UC</span><h3>${esc(uc.nome)}</h3><p>${uc.uasAvaliadas}/${uc.totalUas} UAs avaliadas · ${uc.uasNaoAvaliadas} pendentes</p></div><div class="ucx-score"><strong>${num(uc.nota)}</strong><span>${conceito(uc.nota) || "Não avaliada"}</span></div></div>
-      <div class="ucx-table-wrap"><table class="ucx-matrix"><thead><tr><th>Indicador</th>${uas.map(u => `<th>UA${String(u).padStart(2, "0")}</th>`).join("")}<th>Média</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <div class="ucx-meta"><span><b>Avaliador(es):</b> ${esc(avaliadores.join(", ") || "—")}</span><span><b>Período:</b> ${esc(periodo)}</span><span><b>Legenda:</b> E Excelente · Ó Ótimo · S Suficiente</span></div>`;
+      <div class="ucx-table-wrap"><table class="ucx-matrix"><thead><tr><th>Indicador</th>${uas.map(u => `<th>${esc(porUA[u].raw.codigo_ua || u)}</th>`).join("")}<th>Média</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="ucx-meta"><span><b>Avaliador(es):</b> ${esc(avaliadores.join(", ") || "—")}</span><span><b>Período:</b> ${esc(periodo)}</span><span><b>Legenda:</b> E Excelente · Ó Ótimo · S Suficiente</span></div>${detalhesUA(uc)}`;
   }
 
   function renderComparativo() {
@@ -439,15 +439,7 @@
 
 
   function obterIndicadoresAmostraV223() {
-    const nomes = [
-      "Fundamentação científica",
-      "Taxonomia da Neuroaprendizagem",
-      "Jornada contínua e integrada",
-      "Atualização de conhecimentos",
-      "Competências profissionais",
-      "Diversidade de recursos multimídia",
-      "Recursos inovadores"
-    ];
+    const nomes = INDICADORES.map(i => i.curto);
 
     const saida = nomes.map((nome, idx) => ({
       nome,
@@ -459,7 +451,7 @@
 
     criteriosRaw.forEach(r => {
       for (let i = 1; i <= 7; i++) {
-        const valor = String(r[`indicador_${i}`] || "").trim();
+        const valor = conceito(r[`indicador_${i}_score`]);
         const alvo = saida[i - 1];
 
         if (!valor) continue;
@@ -787,7 +779,7 @@
     if (eventosLigados) return;
     eventosLigados = true;
 
-    $("ucxBusca")?.addEventListener("input", e => { busca = e.target.value; render(); });
+    $("ucxBusca")?.addEventListener("input", e => { busca = e.target.value; aplicarFiltros(); });
     if ($("ucxOrdem")) {
       $("ucxOrdem").innerHTML = '<option value="nota">Nota final</option>' + INDICADORES.map((ind, j) => `<option value="${j}">${ind.id} · ${esc(ind.curto)}</option>`).join("");
       $("ucxOrdem").addEventListener("change", e => { ordem = e.target.value; render(); });
@@ -799,10 +791,18 @@
     }));
     $("ucxApplyCuts")?.addEventListener("click", () => {
       cortes = { exc: Number($("ucxExc").value), oti: Number($("ucxOti").value), suf: Number($("ucxSuf").value) };
-      render();
+      render(); renderVisoesExecutivasV223();
     });
   }
 
+  let base=[], formularios=[], pareceres=[], recorte=[], avisos=[];
+  const campos={semestre_oferta:'Semestre',matriz_oferta:'Matriz',esteira_producao:'Esteira',bloco:'Bloco',area_cine:'Área CINE',gestor_validacao_nq:'Gestor',revisor_validador:'Revisor',tem_resposta_forms:'Forms',situacao_qualidade:'Qualidade'};
+  const valor=(r,k)=>String(r[k]??'Não informado');
+  const apta=r=>r.possui_pontuacao_completa===true && r.divergencia_categoria_forms===false;
+  async function todas(t,k){let out=[];for(let i=0;;){const {data,error}=await window.biSupabase.from(t).select('*').order(k).range(i,i+499);if(error)throw error;if(!data?.length)return out;out.push(...data);i+=data.length;}}
+  function montarFiltros(){const el=$('ucxFilters');el.innerHTML=Object.entries(campos).map(([k,l])=>`<label>${l}<select data-filtro="${k}" style="display:block;max-width:220px"><option value="">Todos</option>${[...new Set(base.map(r=>valor(r,k)))].sort().map(v=>`<option>${esc(v)}</option>`).join('')}</select></label>`).join('')+'<button id="ucxLimpar">Limpar filtros</button><button id="ucxExportar">Exportar Excel</button>';el.querySelectorAll('select').forEach(e=>e.onchange=aplicarFiltros);$('ucxLimpar').onclick=()=>{el.querySelectorAll('select').forEach(e=>e.value='');$('ucxBusca').value=busca='';aplicarFiltros();};$('ucxExportar').onclick=()=>{if(!window.XLSX)return alert('Excel indisponível');const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.json_to_sheet(recorte),'UAs validadas');XLSX.writeFile(w,'Indicadores_UC.xlsx');};}
+  function aplicarFiltros(){const fs=[...$('ucxFilters').querySelectorAll('select')];recorte=base.filter(r=>fs.every(e=>!e.value||valor(r,e.dataset.filtro)===e.value)&&(!busca||[r.codigo_uc,r.codigo_ua,r.nome_uc_exibicao,r.nome_ua_exibicao].join(' ').toLowerCase().includes(busca.toLowerCase())));const g=new Map();for(const r of recorte){const k=r.codigo_uc||r.id_titulo;if(!g.has(k))g.set(k,[]);g.get(k).push(r);}ucs=[...g].map(([cod,rs])=>{const ok=rs.filter(apta),scores=INDICADORES.map((_,i)=>media(ok.map(r=>r[`indicador_${i+1}_score`])));return {cod,nome:rs[0].nome_uc_exibicao||cod,totalUas:rs.length,uasAvaliadas:ok.length,uasNaoAvaliadas:rs.length-ok.length,forms:rs.filter(r=>r.tem_resposta_forms==='Sim').length,porIndicador:scores,nota:media(scores),linhas:rs.map(r=>({ua:String(r.monday_item_validacao),raw:r,avaliador:r.avaliador_referencia,data:r.data_avaliacao_referencia,valores:INDICADORES.map((_,i)=>apta(r)?r[`indicador_${i+1}`]:null),scores:INDICADORES.map((_,i)=>apta(r)?r[`indicador_${i+1}_score`]:null)}))};});const ids=new Set(recorte.map(r=>String(r.monday_item_validacao)));const respostas=formularios.filter(r=>ids.has(String(r.validacao_material_item_id)));const fids=new Set(respostas.map(r=>String(r.monday_item_id)));pareceresRaw=pareceres.filter(r=>fids.has(String(r.monday_item_id)));criteriosRaw=recorte.filter(apta).map(r=>({...r,monday_item_id:r.monday_item_validacao}));const n=recorte.length,forms=recorte.filter(r=>r.tem_resposta_forms==='Sim').length,completas=recorte.filter(r=>r.possui_pontuacao_completa).length;const cards=[['UCs',ucs.length],['UAs validadas',n],['Com Forms',forms],['Sem Forms',n-forms],['Cobertura Forms',n?(100*forms/n).toFixed(2)+'%':'—'],['Avaliações completas',completas],['Forms sem pontuação',forms-completas],['Categoria divergente',recorte.filter(r=>r.divergencia_categoria_forms===true).length]];$('ucxCoverage').innerHTML=cards.map(([k,v])=>`<article class="ucx-summary-neutral"><span>${k}</span><strong>${v}</strong></article>`).join('');$('ucxBasis').textContent=`Base de qualidade compatível: ${criteriosRaw.length} UAs de ${n}. Pareceres vinculados pelo ID da resposta. ${avisos.join(' · ')}`;if(!ucs.some(u=>u.cod===selecionada))selecionada=ordenadas()[0]?.cod;render();renderVisoesExecutivasV223();}
+  function detalhesUA(uc){return `<div class="ucx-table-wrap"><table class="ucx-compare"><thead><tr><th>UA</th><th>Gestor</th><th>Revisor</th><th>Validação</th><th>Forms</th><th>Histórico</th></tr></thead><tbody>${uc.linhas.map(({raw:r})=>`<tr><td>${esc(r.codigo_ua)}<small>${esc(r.nome_ua_exibicao)}</small></td><td>${esc(r.gestor_validacao_nq)}</td><td>${esc(r.revisor_validador)}</td><td>${esc(r.data_validacao)}</td><td>${esc(r.situacao_qualidade)} · ${esc(r.total_respostas)} resposta(s)</td><td><details><summary>Ver respostas</summary>${formularios.filter(f=>String(f.validacao_material_item_id)===String(r.monday_item_validacao)).map(f=>`<p>${esc(f.data_avaliacao)} · ${esc(f.avaliador)} · ${esc(f.formulario_avaliacao)} · ${num(f.media_indicadores)}</p>`).join('')||'Nenhuma resposta carregada'}</details></td></tr>`).join('')}</tbody></table></div>`;}
   async function carregarDados() {
     if (carregando || carregado) return;
     carregando = true;
@@ -813,55 +813,12 @@
     try {
       if (!window.biSupabase) throw new Error("Cliente Supabase não disponível.");
 
-      const [resumoResp, detalheResp, respostasResp, pareceresResp] = await Promise.all([
-        window.biSupabase
-          .from(window.biFonte("vw_indicadores_uc_dashboard", "vw_bi_indicadores_dashboard_autorizado"))
-          .select("codigo_uc,total_uas,uas_avaliadas,uas_nao_avaliadas,indicador_1_media,indicador_2_media,indicador_3_media,indicador_4_media,indicador_5_media,indicador_6_media,indicador_7_media,media_geral_uc,media_percentual,classificacao_uc,percentual_conclusao,ranking_uc,nome_uc")
-          .order("ranking_uc", { ascending: true }),
-        window.biSupabase
-          .from(window.biFonte("vw_indicadores_uc", "vw_bi_indicadores_uc_autorizado"))
-          .select("nome_item,codigo_uc,numero_ua,data_avaliacao,avaliador,categoria_material,conceito_final,indicador_1,indicador_2,indicador_3,indicador_4,indicador_5,indicador_6,indicador_7,media_indicadores,avaliacao_completa,classificacao_ua,synced_at")
-          .order("codigo_uc", { ascending: true })
-          .order("numero_ua", { ascending: true }),
-        window.biSupabase
-          .from(window.biFonte("monday_criterios_avaliacao_uas", "vw_bi_indicadores_avaliacoes_autorizado"))
-          .select("*")
-          .limit(5000),
-        window.biSupabase
-          .from(window.biFonte("monday_criterios_pareceres", "vw_bi_indicadores_pareceres_autorizado"))
-          .select("monday_item_id,nome_item,avaliador,numero_criterio,criterio_id,criterio_titulo,parecer_id,parecer_titulo,parecer,tipo_formulario,data_avaliacao,data_avaliacao_hora,synced_at")
-          .order("synced_at", { ascending: false })
-          .limit(5000)
-      ]);
-
-      if (resumoResp.error) throw resumoResp.error;
-      if (detalheResp.error) throw detalheResp.error;
-      criteriosRaw = respostasResp?.error ? [] : (respostasResp?.data || []);
-      pareceresRaw = pareceresResp?.error ? [] : (pareceresResp?.data || []);
-
-      if (pareceresResp?.error) {
-        console.warn("Pareceres UC:", pareceresResp.error);
-      }
-
-      respostasProfessores = pareceresRaw.map(r => ({
-        resposta: String(r.parecer || "").trim(),
-        professor: r.avaliador || "Não informado",
-        uc: "—",
-        ua: r.nome_item || "—"
-      })).filter(x => x.resposta);
-
-      ultimaSincronizacao = null;
-      ucs = montarUCs(resumoResp.data || [], detalheResp.data || []);
-      selecionada = ucs.find(u => u.uasAvaliadas > 0)?.cod || ucs[0]?.cod || null;
-      carregado = true;
-
-      const quando = ultimaSincronizacao
-        ? new Date(ultimaSincronizacao).toLocaleString("pt-BR")
-        : "sincronização disponível";
-      atualizarFonte("Dados reais", `Monday → Supabase · ${quando}`);
-      render();
-      renderVisoesExecutivasV223();
-      
+      base = await todas('vw_indicadores_uc_interface','monday_item_validacao');
+      if(new Set(base.map(r=>r.monday_item_validacao)).size!==base.length) throw Error('IDs duplicados');
+      try { formularios = await todas(window.biFonte('monday_criterios_avaliacao_uas','vw_bi_indicadores_avaliacoes_autorizado'),'id'); } catch(e){ console.warn(e); avisos.push('Histórico indisponível'); }
+      try { pareceres = await todas(window.biFonte('monday_criterios_pareceres','vw_bi_indicadores_pareceres_autorizado'),'id'); } catch(e){ console.warn(e); avisos.push('Pareceres indisponíveis'); }
+      montarFiltros(); carregado=true; aplicarFiltros();
+      atualizarFonte('Dados reais', 'Monday → Supabase · '+(base.map(r=>r.ultima_sincronizacao_forms).filter(Boolean).sort().at(-1)||'sem data de Forms'));
       carregarHistoricoSync();
       atualizarSeloDadosReais();
     } catch (erro) {
