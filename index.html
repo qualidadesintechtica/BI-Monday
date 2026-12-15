@@ -60,7 +60,8 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
 <style>html:not(.bi-autorizado) body{visibility:hidden}.bi-nao-autorizado{display:none!important}</style>
 <style>
 #viewIndicadoresUC .uc19-sample{margin:14px 0;break-inside:avoid} #viewIndicadoresUC .uc19-bar{display:flex;height:22px;background:#eee;border-radius:5px;overflow:hidden;margin:5px 0} .uc19-bar .excelente{background:#16834b}.uc19-bar .otimo{background:#d4a72c}.uc19-bar .suficiente{background:#96704a} #viewIndicadoresUC .uc19-controls{display:flex;flex-wrap:wrap;gap:10px;padding:12px} .uc19-controls label{display:grid;gap:4px;min-width:100px;max-width:100%} .uc19-controls input,.uc19-controls select{max-width:100%} .uc19-comments article{border-bottom:1px solid #ddd;padding:12px;overflow-wrap:anywhere;break-inside:avoid} .uc19-comments small{display:block;margin:5px 0} .uc19-comments p{white-space:pre-wrap;margin:8px 0} .uc19-pending{max-height:420px;overflow:auto}.uc19-pending details{padding:7px;border-bottom:1px solid #ddd} #uc19ativos{color:#64037e;font-weight:600} #viewIndicadoresUC .ucx-compare{min-width:0;width:100%;table-layout:fixed} #viewIndicadoresUC .ucx-compare th,#viewIndicadoresUC .ucx-compare td{overflow-wrap:anywhere;padding:5px;font-size:11px} #viewIndicadoresUC .ucx-compare th small{white-space:normal} @media print{#viewIndicadoresUC{print-color-adjust:exact;-webkit-print-color-adjust:exact} #viewIndicadoresUC .ucx-layout{display:block} #viewIndicadoresUC .ucx-table-wrap,#viewIndicadoresUC .uc19-pending{overflow:visible;max-height:none} #viewIndicadoresUC .uc19-controls{display:none} #viewIndicadoresUC .ucx-compare{font-size:8px} #viewIndicadoresUC .ucx-compare th,#viewIndicadoresUC .ucx-compare td{font-size:8px;padding:2px}}
-</style></head>
+</style><style>.pd-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}.pd-controls label{display:grid;gap:5px;flex:1;min-width:135px}.pd-controls input,.pd-controls select,.pd-controls button{padding:9px;border:1px solid #cfc5dd;border-radius:8px;font:inherit}.pd-controls button{background:#64037e;color:white;cursor:pointer}.pd-controls button:disabled{opacity:.5;cursor:default}</style>
+</head>
 
 
 <body>
@@ -84,7 +85,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
           Validação de Materiais
         </strong>
 
-        <small class="build-badge">v25.46.74 · Perfis BI</small>
+        <small class="build-badge">v25.46.75 · Perfis BI</small>
 
       </div>
 
@@ -1352,7 +1353,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
             <p>Distribuição dos materiais por bloco e situação de validação, seguindo os filtros selecionados.</p>
           </div>
         </div>
-<article class="chart-card"><h3>Produtividade diária por revisor</h3><p>Fonte: motor de priorização. Filtros independentes dos materiais; somente revisores com atividade registrada.</p><div class="dias-controls"><label>Data <input type="date" id="pdData" min="2026-12-01"></label><label>Revisor <select id="pdRevisor"><option value="">Todos</option></select></label><button id="pdConsultar" type="button">Consultar</button><button id="pdExportar" type="button" disabled>Exportar Excel</button></div><p id="pdStatus" role="status">Selecione a data e consulte.</p><div id="pdResumo" class="mini-kpis four"></div><div id="pdChart" class="chart" style="height:420px"></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Revisor</th><th>Meta</th><th>Priorizadas</th><th>Entregas</th><th>Validadas</th><th>Com ajustes</th><th>Produtividade (%)</th></tr></thead><tbody id="pdTabela"></tbody></table></div></article>
+<article class="chart-card"><h3>Produtividade por revisor</h3><p>Fonte: motor de priorização. Filtros independentes dos materiais; somente revisores com atividade registrada.</p><div class="pd-controls"><label>Visão <select id="pdPeriodo"><option value="dia">Diária</option><option value="semana">Últimos 7 dias</option><option value="mes">Mês até a data</option><option value="personalizado">Personalizada</option></select></label><label>Início <input type="date" id="pdInicio" min="2026-12-01"></label><label>Fim <input type="date" id="pdData" min="2026-12-01"></label><label>Revisor <select id="pdRevisor"><option value="">Todos</option></select></label><button id="pdConsultar" type="button">Consultar</button><button id="pdExportar" type="button" disabled>Exportar Excel</button></div><p id="pdStatus" role="status">Selecione a data e consulte.</p><div id="pdResumo" class="mini-kpis four"></div><div id="pdChart" class="chart" style="height:420px"></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Revisor</th><th>Meta</th><th>Priorizadas</th><th>Entregas</th><th>Validadas</th><th>Com ajustes</th><th>Produtividade (%)</th></tr></thead><tbody id="pdTabela"></tbody></table></div><h3>Mapa de calor — produtividade por dia</h3><p>Vazio = sem registro ou meta válida; zero = entrega registrada igual a zero.</p><div id="pdHeat" class="chart"></div><h3>Evolução diária — meta e entregas</h3><div id="pdTrend" class="chart"></div></article>
         <section class="mini-kpis four">
           <article class="mini-kpi"><span>Validadas</span><strong id="opValidadas">0</strong></article>
           <article class="mini-kpi"><span>Em NQ</span><strong id="opNQ">0</strong></article>
@@ -1715,10 +1716,10 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
   <script defer src="js/certificados.js?v=20261013-v25-46-67-abas"></script>
   <script defer src="js/planejamento-qualidade.js?v=20261009-v25-46-64-status-persistente"></script>
   <script defer src="js/planejamento-atividades-core.js?v=20261023-v25-46-72-atividades"></script>
-  <script defer src="js/planejamento.js?v=20261208-acesso-restrito-2"></script>
-  <script defer src="js/produtividade-diaria.js?v=20261215-1"></script>
+  <script defer src="js/planejamento.js?v=20261215-2"></script>
+  <script defer src="js/produtividade-diaria.js?v=20261215-2"></script>
   <script defer src="js/priorizacao.js?v=20261208v7"></script>
-  <script defer src="js/dashboard.js?v=20261209-perfis-bi-1"></script>
+  <script defer src="js/dashboard.js?v=20261215-2"></script>
 
 
 <div data-build-version="20261023-v25-46-72-atividades" style="display:none"></div>

@@ -4,7 +4,7 @@
     resumo: 'Resumo Executivo', resultados: 'Resultados Alcançados', 'reuniao-nq': 'Reunião NQ',
     operacao: 'Operação', ajustes: 'Ajustes', equipe: 'Equipe', 'gestores-materiais': 'Gestores e Materiais',
     certificados: 'Certificados', 'projeto-qualidade': 'Projeto Qualidade', 'indicadores-uc': 'Indicadores da UC',
-    'grafico-operacional': 'Gráfico Operacional', 'dias-validacao': 'Dias para Validação', historico: 'Histórico de Atualizações'
+    'grafico-operacional': 'Desempenho Operacional', 'dias-validacao': 'Prazos e SLA', historico: 'Histórico e Integridade'
   };
   const STATUS = {a_fazer: 'A fazer', em_andamento: 'Em andamento', bloqueada: 'Bloqueada', concluida: 'Concluída'};
   const PRIORIDADES = {baixa: 'Baixa', media: 'Média', alta: 'Alta', critica: 'Crítica'};

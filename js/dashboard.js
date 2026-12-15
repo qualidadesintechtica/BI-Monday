@@ -382,13 +382,13 @@ document.addEventListener("DOMContentLoaded", async function () {
       "Equipe",
 
     "grafico-operacional":
-      "Gráfico Operacional",
+      "Desempenho Operacional",
 
     "dias-validacao":
-      "Análise de Dias para Validação",
+      "Prazos e SLA",
 
     historico:
-      "Histórico de Atualizações"
+      "Histórico e Integridade"
 
   };
 
