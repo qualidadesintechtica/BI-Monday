@@ -58,7 +58,9 @@ html:not(.bi-acesso-restrito) .page-view[data-page="equipe"],
 html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !important; }
 </style>
 <style>html:not(.bi-autorizado) body{visibility:hidden}.bi-nao-autorizado{display:none!important}</style>
-</head>
+<style>
+#viewIndicadoresUC .uc19-sample{margin:14px 0;break-inside:avoid} #viewIndicadoresUC .uc19-bar{display:flex;height:22px;background:#eee;border-radius:5px;overflow:hidden;margin:5px 0} .uc19-bar .excelente{background:#16834b}.uc19-bar .otimo{background:#d4a72c}.uc19-bar .suficiente{background:#96704a} #viewIndicadoresUC .uc19-controls{display:flex;flex-wrap:wrap;gap:10px;padding:12px} .uc19-controls label{display:grid;gap:4px;min-width:100px;max-width:100%} .uc19-controls input,.uc19-controls select{max-width:100%} .uc19-comments article{border-bottom:1px solid #ddd;padding:12px;overflow-wrap:anywhere;break-inside:avoid} .uc19-comments small{display:block;margin:5px 0} .uc19-comments p{white-space:pre-wrap;margin:8px 0} .uc19-pending{max-height:420px;overflow:auto}.uc19-pending details{padding:7px;border-bottom:1px solid #ddd} #uc19ativos{color:#64037e;font-weight:600} #viewIndicadoresUC .ucx-compare{min-width:0;width:100%;table-layout:fixed} #viewIndicadoresUC .ucx-compare th,#viewIndicadoresUC .ucx-compare td{overflow-wrap:anywhere;padding:5px;font-size:11px} #viewIndicadoresUC .ucx-compare th small{white-space:normal} @media print{#viewIndicadoresUC{print-color-adjust:exact;-webkit-print-color-adjust:exact} #viewIndicadoresUC .ucx-layout{display:block} #viewIndicadoresUC .ucx-table-wrap,#viewIndicadoresUC .uc19-pending{overflow:visible;max-height:none} #viewIndicadoresUC .uc19-controls{display:none} #viewIndicadoresUC .ucx-compare{font-size:8px} #viewIndicadoresUC .ucx-compare th,#viewIndicadoresUC .ucx-compare td{font-size:8px;padding:2px}}
+</style></head>
 
 
 <body>
@@ -795,14 +797,14 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
           </div>
         </div>
 
-        <div id="ucxFilters" class="ucn-filters" style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0"></div><div id="ucxCoverage" class="ucx-summary-grid ucx-summary-grid-results"></div><p id="ucxBasis"></p><div class="ucx-summary-grid ucx-summary-grid-results">
+        <div id="ucxFilters" class="ucn-filters" style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0"></div><p id="uc19ativos" aria-live="polite"></p><div id="ucxCoverage" class="ucx-summary-grid ucx-summary-grid-results"></div><p id="ucxBasis"></p><div class="ucx-summary-grid ucx-summary-grid-results">
           <article class="ucx-summary-neutral"><span>UCs avaliadas</span><strong id="ucxTotal">--</strong><small>com ao menos uma UA avaliada</small></article>
-          <article class="ucx-summary-neutral"><span>Média geral</span><strong id="ucxMedia">--</strong><small>média dos 7 indicadores</small></article>
-          <article class="ucx-result-card ucx-result-exc"><span>Excelente</span><strong id="ucxExcelente">--</strong><small>UCs com média ≥ 90%</small></article>
-          <article class="ucx-result-card ucx-result-oti"><span>Ótimo</span><strong id="ucxOtimo">--</strong><small>UCs com média de 70% a 89,9%</small></article>
-          <article class="ucx-result-card ucx-result-suf"><span>Suficiente</span><strong id="ucxSuficiente">--</strong><small>UCs com média de 50% a 69,9%</small></article>
-          <article class="ucx-result-card ucx-result-na"><span>Não avaliada</span><strong id="ucxNaoAvaliada">--</strong><small>UCs ainda sem avaliação</small></article>
-          <article class="ucx-alert-card"><span>UCs incompletas</span><strong id="ucxIncompletas">--</strong><small>com UAs ainda não avaliadas</small></article>
+          <article class="ucx-summary-neutral"><span>Média geral</span><strong id="ucxMedia">--</strong><small>média por UA avaliada</small></article>
+          <article class="ucx-result-card ucx-result-exc"><span>Excelente</span><strong id="ucxExcelente">--</strong><small data-ucx-cut="exc">UCs com média ≥ 90%</small></article>
+          <article class="ucx-result-card ucx-result-oti"><span>Ótimo</span><strong id="ucxOtimo">--</strong><small data-ucx-cut="oti">UCs com média de 70% a 89,9%</small></article>
+          <article class="ucx-result-card ucx-result-suf"><span>Suficiente</span><strong id="ucxSuficiente">--</strong><small data-ucx-cut="suf">UCs com média de 50% a 69,9%</small></article>
+          <article class="ucx-summary-neutral"><span>Abaixo do suficiente</span><strong id="ucxAbaixo">--</strong><small>UCs abaixo da régua suficiente</small></article><article class="ucx-result-card ucx-result-na"><span>Não avaliada</span><strong id="ucxNaoAvaliada">--</strong><small>UCs ainda sem avaliação</small></article>
+          <article class="ucx-alert-card"><span>UCs incompletas</span><strong id="ucxIncompletas">--</strong><small>com avaliação parcial das UAs</small></article>
         </div>
 
         <div class="ucx-toolbar">
@@ -828,7 +830,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
 
         <div class="ucx-context-line">
           <span id="ucxResumoConceitos">--</span>
-          <span>Escala: Excelente · Ótimo · Suficiente · Insuficiente</span>
+          <span>Escala: Excelente · Ótimo · Suficiente · Abaixo do suficiente</span>
         </div>
 
         <div class="ucx-layout">
@@ -851,7 +853,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
               <h3>Sincronização automática</h3>
               <small id="ucxSyncStatus">Carregando histórico...</small>
             </div>
-            <span>agendada para 08:00 · 13:00 · 18:00</span>
+            <span>Horários reais registrados abaixo · agenda a confirmar</span>
           </div>
           <div class="ucx-table-wrap">
             <table class="ucx-sync-table">
@@ -1703,7 +1705,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
 
     <script defer src="js/reuniao-nq.js?v=20261208-acesso-restrito-2"></script>
 
-  <script defer src="js/indicadores-uc.js?v=20261214-ranking-geral-3"></script>
+  <script defer src="js/indicadores-uc.js?v=20261215-consolidado19"></script>
 
   <script defer src="js/gestores-materiais.js?v=20260901-v20-ordenacao-colunas"></script>
   <script defer src="js/qualidade-importacao.js?v=20261013-v25-46-66-carregamento"></script>
