@@ -383,11 +383,51 @@
     return "amanhã às 08:00";
   }
 
-  function atualizarSeloDadosReais() {
-    const selo=document.querySelector('[data-uc-live-badge], .uc-live-badge, .ucx-live-badge, #ucLiveBadge');
-    if(!selo)return;
-    const synced=formularios.map(r=>r.synced_at).filter(Boolean).sort().at(-1);
-    selo.innerHTML=`<span class="ucx-live-dot"></span><span><b>Dados reais</b><br><small>Último registro Forms: ${esc(dataBR(synced))}</small><br><small>Próxima execução: agenda não confirmada</small></span>`;
+  async function atualizarSeloDadosReais() {
+    const selo =
+      document.querySelector("[data-uc-live-badge]") ||
+      document.querySelector(".uc-live-badge") ||
+      document.querySelector(".ucx-live-badge") ||
+      document.querySelector("#ucLiveBadge");
+
+    if (!window.biSupabase || !selo) return;
+
+    try {
+      const resp = await window.biSupabase
+        .from("vw_bi_indicadores_avaliacoes_autorizado")
+        .select("synced_at")
+        .not("synced_at", "is", null)
+        .order("synced_at", { ascending: false })
+        .limit(1);
+
+      if (resp.error) throw resp.error;
+
+      const synced = resp.data?.[0]?.synced_at;
+      if (!synced) return;
+
+      const ultima = new Intl.DateTimeFormat("pt-BR", {
+        timeZone: "America/Sao_Paulo",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(new Date(synced));
+
+      selo.innerHTML = `
+        <span class="ucx-live-dot"></span>
+        <span>
+          <b>Dados reais</b><br>
+          <small>Última sincronização: ${ultima}</small><br>
+          <small>Próxima atualização: ${proximaAtualizacaoBRT()}</small>
+        </span>
+      `;
+      selo.title = `Monday → Supabase · ${ultima}`;
+    } catch (err) {
+      console.warn("Erro ao atualizar selo de dados reais:", err);
+    }
   }
 
   const NOMES_INDICADORES_V221 = [
@@ -692,7 +732,7 @@
   const apta=r=>r.possui_pontuacao_completa===true && r.media_qualidade!=null && Number.isFinite(Number(r.media_qualidade)) && INDICADORES.every((_,i)=>r[`indicador_${i+1}_score`]!=null && [0.5,0.8,1].includes(Number(r[`indicador_${i+1}_score`])));
   async function todas(t,k){let out=[];for(let i=0;;){let consulta=window.biSupabase.from(t).select('*');for(const campo of [].concat(k)) consulta=consulta.order(campo);const {data,error}=await consulta.range(i,i+499);if(error)throw error;if(!data?.length)return out;out.push(...data);i+=data.length;if(data.length<500)return out;}}
   function montarFiltros(){const el=$('ucxFilters');el.innerHTML=Object.entries(campos).map(([k,l])=>`<label>${l}<select data-filtro="${k}" style="display:block;max-width:220px"><option value="">Todos</option>${[...new Set(base.map(r=>valor(r,k)))].sort().map(v=>`<option>${esc(v)}</option>`).join('')}</select></label>`).join('')+'<button id="ucxLimpar">Limpar filtros</button><button id="ucxExportar">Exportar Excel</button>';el.querySelectorAll('select').forEach(e=>e.onchange=aplicarFiltros);$('ucxLimpar').onclick=()=>{el.querySelectorAll('select').forEach(e=>e.value='');$('ucxBusca').value=busca='';pf={q:'',a:'',c:'',size:25,page:0};aplicarFiltros();};$('ucxExportar').onclick=exportar;}
-  function aplicarFiltros(){selecionada=null;const fs=[...$('ucxFilters').querySelectorAll('select')];recorte=base.filter(r=>fs.every(e=>!e.value||valor(r,e.dataset.filtro)===e.value));const g=new Map();for(const r of recorte){const k=JSON.stringify([r.semestre_oferta,r.codigo_uc||r.id_titulo]);if(!g.has(k))g.set(k,[]);g.get(k).push(r);}ucs=[...g].map(([cod,rs])=>{const ok=rs.filter(apta),scores=INDICADORES.map((_,i)=>media(ok.map(r=>r[`indicador_${i+1}_score`])));return {cod,nome:(rs[0].nome_uc_exibicao||rs[0].codigo_uc)+" · "+(rs[0].semestre_oferta||"Sem semestre"),totalUas:rs.length,uasAvaliadas:ok.length,uasNaoAvaliadas:rs.length-ok.length,forms:rs.filter(r=>r.tem_resposta_forms==='Sim').length,porIndicador:scores,nota:media(ok.map(r=>r.media_qualidade)),linhas:rs.map(r=>({ua:String(r.monday_item_validacao),raw:r,avaliador:r.avaliador_referencia,data:r.data_avaliacao_referencia,valores:INDICADORES.map((_,i)=>apta(r)?r[`indicador_${i+1}`]:null),scores:INDICADORES.map((_,i)=>apta(r)?r[`indicador_${i+1}_score`]:null)}))};});const ids=new Set(recorte.map(r=>String(r.monday_item_validacao)));const respostas=formularios.filter(r=>ids.has(String(r.validacao_material_item_id)));const fids=new Set(respostas.map(r=>String(r.monday_item_id)));pareceresRaw=pareceres.filter(r=>fids.has(String(r.monday_item_id)));criteriosRaw=recorte.filter(apta).map(r=>({...r,monday_item_id:r.monday_item_validacao}));const n=recorte.length,forms=recorte.filter(r=>r.tem_resposta_forms==='Sim').length,completas=recorte.filter(apta).length;const cards=[['UCs',ucs.length],['UAs validadas',n],['Com Forms',forms],['Sem Forms',n-forms],['Cobertura Forms',n?num(forms/n):'—'],['Avaliações completas',completas],['Forms sem pontuação',forms-completas],['Respostas Forms',recorte.reduce((s,r)=>s+Number(r.total_respostas||0),0)],['Representatividade',n?num(completas/n):'—'],['Categoria divergente',recorte.filter(r=>r.divergencia_categoria_forms===true).length]];$('ucxCoverage').innerHTML=cards.map(([k,v])=>`<article class="ucx-summary-neutral"><span>${k}</span><strong>${v}</strong></article>`).join('');renderAtivos(fs); $('ucxBasis').textContent=`Base de qualidade (UC e UA, equivalência pedagógica pendente): ${criteriosRaw.length} UAs de ${n}. Pareceres vinculados pelo ID da resposta. ${avisos.join(' · ')}`;if(!ucs.some(u=>u.cod===selecionada))selecionada=null;render();renderVisoesExecutivasV223();}
+  function aplicarFiltros(){selecionada=null;const fs=[...$('ucxFilters').querySelectorAll('select')];recorte=base.filter(r=>fs.every(e=>!e.value||valor(r,e.dataset.filtro)===e.value)&&(!busca||[r.codigo_uc,r.codigo_ua,r.nome_uc_exibicao,r.nome_ua_exibicao].join(' ').toLowerCase().includes(busca.toLowerCase())));const g=new Map();for(const r of recorte){const k=JSON.stringify([r.semestre_oferta,r.codigo_uc||r.id_titulo]);if(!g.has(k))g.set(k,[]);g.get(k).push(r);}ucs=[...g].map(([cod,rs])=>{const ok=rs.filter(apta),scores=INDICADORES.map((_,i)=>media(ok.map(r=>r[`indicador_${i+1}_score`])));return {cod,nome:(rs[0].nome_uc_exibicao||rs[0].codigo_uc)+" · "+(rs[0].semestre_oferta||"Sem semestre"),totalUas:rs.length,uasAvaliadas:ok.length,uasNaoAvaliadas:rs.length-ok.length,forms:rs.filter(r=>r.tem_resposta_forms==='Sim').length,porIndicador:scores,nota:media(ok.map(r=>r.media_qualidade)),linhas:rs.map(r=>({ua:String(r.monday_item_validacao),raw:r,avaliador:r.avaliador_referencia,data:r.data_avaliacao_referencia,valores:INDICADORES.map((_,i)=>apta(r)?r[`indicador_${i+1}`]:null),scores:INDICADORES.map((_,i)=>apta(r)?r[`indicador_${i+1}_score`]:null)}))};});const ids=new Set(recorte.map(r=>String(r.monday_item_validacao)));const respostas=formularios.filter(r=>ids.has(String(r.validacao_material_item_id)));const fids=new Set(respostas.map(r=>String(r.monday_item_id)));pareceresRaw=pareceres.filter(r=>fids.has(String(r.monday_item_id)));criteriosRaw=recorte.filter(apta).map(r=>({...r,monday_item_id:r.monday_item_validacao}));const n=recorte.length,forms=recorte.filter(r=>r.tem_resposta_forms==='Sim').length,completas=recorte.filter(apta).length;const cards=[['UCs',ucs.length],['UAs validadas',n],['Com Forms',forms],['Sem Forms',n-forms],['Cobertura Forms',n?num(forms/n):'—'],['Avaliações completas',completas],['Forms sem pontuação',forms-completas],['Respostas Forms',recorte.reduce((s,r)=>s+Number(r.total_respostas||0),0)],['Representatividade',n?num(completas/n):'—'],['Categoria divergente',recorte.filter(r=>r.divergencia_categoria_forms===true).length]];$('ucxCoverage').innerHTML=cards.map(([k,v])=>`<article class="ucx-summary-neutral"><span>${k}</span><strong>${v}</strong></article>`).join('');renderAtivos(fs); $('ucxBasis').textContent=`Base de qualidade (UC e UA, equivalência pedagógica pendente): ${criteriosRaw.length} UAs de ${n}. Pareceres vinculados pelo ID da resposta. ${avisos.join(' · ')}`;if(!ucs.some(u=>u.cod===selecionada))selecionada=null;render();renderVisoesExecutivasV223();}
   function detalhesUA(uc){return `<div class="ucx-table-wrap"><table class="ucx-compare"><thead><tr><th>UA</th><th>Gestor</th><th>Revisor</th><th>Validação</th><th>Forms</th><th>Histórico</th></tr></thead><tbody>${uc.linhas.map(({raw:r})=>`<tr><td>${esc(r.codigo_ua)}<small>${esc(r.nome_ua_exibicao===r.codigo_ua?"":r.nome_ua_exibicao)}</small></td><td>${esc(r.gestor_validacao_nq)}</td><td>${esc(r.revisor_validador)}${r.revisor_validador&&r.revisor_validador===r.gestor_validacao_nq?"<small>Conferir vínculo</small>":""}</td><td>${esc(dataBR(r.data_validacao))}</td><td>${esc(r.situacao_qualidade)} · ${esc(r.total_respostas)} resposta(s)</td><td><details><summary>Ver respostas</summary>${formularios.filter(f=>String(f.validacao_material_item_id)===String(r.monday_item_validacao)).map(f=>`<p>${esc(dataBR(f.data_avaliacao))} · ${esc(f.avaliador)} · ${esc(f.formulario_avaliacao)} · ${num(f.media_indicadores)}</p>`).join('')||(avisos.includes('Histórico indisponível')?'Histórico indisponível':'Nenhuma resposta encontrada')}</details></td></tr>`).join('')}</tbody></table></div>`;}
   async function carregarDados() {
     if (carregando || carregado) return;
