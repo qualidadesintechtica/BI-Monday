@@ -100,6 +100,7 @@
     setText('diasMedia',nums.length?(nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(1):'—');setText('diasMediana',nums.length?mediana(nums).toFixed(1):'—');
     setText('diasPend',pend.filter(x=>x.status_validacao==='Liberado para validação - NQ').length);setText('diasReval',pend.filter(x=>x.status_validacao==='Revalidar - NQ').length);setText('diasAjuste',rows.filter(x=>x.tipo==='ajuste').length);setText('diasSemData',rows.filter(x=>x.tipo!=='ajuste'&&x.dias===null).length);
     setText('diasPendSemData',pend.filter(x=>x.dias===null).length);setText('diasAte7',pend.filter(x=>x.dias!==null&&x.dias<=prazo).length);setText('diasAcima15',pend.filter(x=>x.dias!==null&&x.dias>prazo).length);
+    setText('diasRisco',pend.filter(x=>x.dias!==null&&x.dias>=Math.ceil(prazo*.8)&&x.dias<=prazo).length);setText('diasP90',nums.length?[...nums].sort((a,b)=>a-b)[Math.ceil(nums.length*.9)-1]:'—');
     const faixas=[[0,3],[4,7],[8,15],[16,30],[31,Infinity]];
     const opFaixas=(nome,values)=>({tooltip:{trigger:'axis'},grid:{left:45,right:20,top:25,bottom:40},xAxis:{type:'category',data:['0–3','4–7','8–15','16–30','31+']},yAxis:{type:'value',minInterval:1},series:[{name:nome,type:'bar',data:values}]});
     chartDiasFaixas=initChart('graficoDiasFaixas',chartDiasFaixas);chartDiasFaixas?.setOption(opFaixas('Aguardando NQ',faixas.map(([a,b])=>pend.filter(x=>x.dias!==null&&x.dias>=a&&x.dias<=b).length)),true);
@@ -166,6 +167,8 @@
   function chaveData(v){ if(!v)return null; const d=new Date(v); if(Number.isNaN(d.getTime()))return null; return d.toISOString().slice(0,10); }
   function renderHistorico(dados){
     const rows=unicos(dados); const m=new Map();
+    const integrity=document.getElementById('histIntegridade');if(integrity){integrity.replaceChildren();for(const [label,key] of [['Validação','sincronizado_validacao'],['Esteira','sincronizado_esteira'],['Registro geral','sincronizado_em']]){const times=(dados||[]).map(x=>Date.parse(x[key]||'')).filter(Number.isFinite);const tr=document.createElement('tr');for(const v of [label,times.length,(dados||[]).length-times.length,times.length?new Date(times.reduce((a,b)=>Math.max(a,b))).toLocaleString('pt-BR',{timeZone:'America/Bahia'}):'—']){const td=document.createElement('td');td.textContent=v;tr.append(td);}integrity.append(tr);}}
+
     function add(k,t){ if(!k)return; if(!m.has(k))m.set(k,{lib:0,val:0}); m.get(k)[t]++; }
     rows.forEach(x=>{add(chaveData(x.data_liberacao_validacao),"lib");add(chaveData(x.data_validacao),"val");});
     const arr=Array.from(m.entries()).sort((a,b)=>a[0].localeCompare(b[0])); let acum=0; const cumul=arr.map(([d,r])=>[d,acum+=r.lib]);

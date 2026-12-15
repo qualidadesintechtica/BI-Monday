@@ -104,9 +104,9 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
         <a href="projetos.html">Projeto Qualidade</a>
 
         <div class="nav-section-title">Indicadores</div>
-        <a href="#grafico-operacional" data-view="grafico-operacional">Gráfico Operacional</a>
-        <a href="#dias-validacao" data-view="dias-validacao">Dias para Validação</a>
-        <a href="#historico" data-view="historico">Histórico de Atualizações</a>
+        <a href="#grafico-operacional" data-view="grafico-operacional">Desempenho Operacional</a>
+        <a href="#dias-validacao" data-view="dias-validacao">Prazos e SLA</a>
+        <a href="#historico" data-view="historico">Histórico e Integridade</a>
         <a href="#indicadores-uc" data-view="indicadores-uc">Indicadores da UC</a>
 
       </nav>
@@ -1348,10 +1348,11 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
       <section id="viewGraficoOperacional" class="page-view" data-page="grafico-operacional">
         <div class="section-heading">
           <div>
-            <h2>Gráfico Operacional</h2>
+            <h2>Desempenho Operacional</h2>
             <p>Distribuição dos materiais por bloco e situação de validação, seguindo os filtros selecionados.</p>
           </div>
         </div>
+<article class="chart-card"><h3>Produtividade diária por revisor</h3><p>Fonte: motor de priorização. Filtros independentes dos materiais; somente revisores com atividade registrada.</p><div class="dias-controls"><label>Data <input type="date" id="pdData" min="2026-12-01"></label><label>Revisor <select id="pdRevisor"><option value="">Todos</option></select></label><button id="pdConsultar" type="button">Consultar</button><button id="pdExportar" type="button" disabled>Exportar Excel</button></div><p id="pdStatus" role="status">Selecione a data e consulte.</p><div id="pdResumo" class="mini-kpis four"></div><div id="pdChart" class="chart" style="height:420px"></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Revisor</th><th>Meta</th><th>Priorizadas</th><th>Entregas</th><th>Validadas</th><th>Com ajustes</th><th>Produtividade (%)</th></tr></thead><tbody id="pdTabela"></tbody></table></div></article>
         <section class="mini-kpis four">
           <article class="mini-kpi"><span>Validadas</span><strong id="opValidadas">0</strong></article>
           <article class="mini-kpi"><span>Em NQ</span><strong id="opNQ">0</strong></article>
@@ -1378,7 +1379,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
       <section id="viewDiasValidacao" class="page-view" data-page="dias-validacao">
         <div class="section-heading">
           <div>
-            <h2>Monitoramento de prazos</h2>
+            <h2>Prazos e SLA de referência</h2>
             <p>Acompanhe materiais aguardando avaliação e ciclos concluídos. O tempo de espera usa a data de liberação disponível; não representa tempo exclusivo do professor.</p>
           </div>
         </div>
@@ -1389,7 +1390,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
           <article class="mini-kpi"><span>Pendentes dentro do prazo</span><strong id="diasAte7">0</strong></article>
           <article class="mini-kpi"><span>Pendentes acima do prazo</span><strong id="diasAcima15">0</strong></article>
         </section>
-        <section class="mini-kpis four"><article class="mini-kpi"><span>Aguardando validação</span><strong id="diasPend">0</strong></article><article class="mini-kpi"><span>Aguardando revalidação</span><strong id="diasReval">0</strong></article><article class="mini-kpi"><span>Em ajuste</span><strong id="diasAjuste">0</strong></article><article class="mini-kpi"><span>Sem datas confiáveis</span><strong id="diasSemData">0</strong></article></section>
+        <section class="mini-kpis four"><article class="mini-kpi"><span>Em risco (80% do prazo até o limite)</span><strong id="diasRisco">—</strong></article><article class="mini-kpi"><span>P90 do ciclo concluído</span><strong id="diasP90">—</strong></article><article class="mini-kpi"><span>Aguardando validação</span><strong id="diasPend">0</strong></article><article class="mini-kpi"><span>Aguardando revalidação</span><strong id="diasReval">0</strong></article><article class="mini-kpi"><span>Em ajuste</span><strong id="diasAjuste">0</strong></article><article class="mini-kpi"><span>Sem datas confiáveis</span><strong id="diasSemData">0</strong></article></section>
         <section class="charts analytics-grid">
           <article class="chart-card"><h3>Faixas de tempo — pendentes</h3><div id="graficoDiasFaixas" class="chart"></div></article>
           <article class="chart-card"><h3>Faixas de tempo — validados</h3><div id="graficoDiasConcluidos" class="chart"></div></article><article class="chart-card" style="grid-column:1/-1"><h3>Pendências por responsável (top 15)</h3><div id="graficoDiasBloco" class="chart"></div></article>
@@ -1411,11 +1412,11 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
       <section id="viewHistorico" class="page-view" data-page="historico">
         <div class="section-heading">
           <div>
-            <h2>Gráfico Histórico de Atualizações</h2>
+            <h2>Histórico e Integridade</h2>
             <p>Evolução diária das liberações e validações registradas na base atual.</p>
           </div>
         </div>
-        <section class="mini-kpis four">
+<article class="chart-card"><h3>Integridade temporal da base exibida</h3><p>Carimbos dos registros filtrados; não comprovam conclusão de cron nem sincronização integral.</p><div class="table-scroll"><table class="data-table"><thead><tr><th>Fonte</th><th>Registros com carimbo válido</th><th>Sem carimbo válido</th><th>Carimbo mais recente (Bahia)</th></tr></thead><tbody id="histIntegridade"></tbody></table></div></article>        <section class="mini-kpis four">
           <article class="mini-kpi"><span>Dias com liberação</span><strong id="histDiasLiberacao">0</strong></article>
           <article class="mini-kpi"><span>Liberados no histórico</span><strong id="histLiberacoes">0</strong></article>
           <article class="mini-kpi"><span>Validados no histórico</span><strong id="histValidacoes">0</strong></article>
@@ -1698,7 +1699,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
   <script defer src="js/paginas.js?v=20261019-v25-46-68-chegada-historico"></script>
 
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script defer src="js/indicadores.js?v=20261127-desempenho-1"></script>
+  <script defer src="js/indicadores.js?v=20261215-inteligencia-1"></script>
 
   <script defer src="js/resultados.js?v=20261209-perfis-bi-1"></script>
 
@@ -1715,6 +1716,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
   <script defer src="js/planejamento-qualidade.js?v=20261009-v25-46-64-status-persistente"></script>
   <script defer src="js/planejamento-atividades-core.js?v=20261023-v25-46-72-atividades"></script>
   <script defer src="js/planejamento.js?v=20261208-acesso-restrito-2"></script>
+  <script defer src="js/produtividade-diaria.js?v=20261215-1"></script>
   <script defer src="js/priorizacao.js?v=20261208v7"></script>
   <script defer src="js/dashboard.js?v=20261209-perfis-bi-1"></script>
 
