@@ -85,7 +85,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
           Validação de Materiais
         </strong>
 
-        <small class="build-badge">v25.46.75 · Perfis BI</small>
+        <small class="build-badge">v25.46.75-H1 · Autorização histórica</small>
 
       </div>
 
@@ -370,6 +370,17 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
 <section class="page-view" data-page="priorizacao" id="viewPriorizacao">
 <h2>Priorização diária de materiais</h2><p id="pr-status" role="status" aria-live="polite"></p>
 <div class="pr-controls"><label>Data <input type="date" id="pr-data"></label><label>Início do histórico <input type="date" id="pr-inicio"></label><button id="pr-refresh">Atualizar</button><button id="pr-draft" hidden>Gerar rascunho</button><button id="pr-publish" hidden>Publicar prioridades</button><button id="pr-export" hidden>Exportar Excel</button></div>
+<section id="pr-historical" hidden style="margin:16px 0;padding:16px;border:1px solid #a30085;border-radius:8px">
+<h3>Autorização excepcional de entregas históricas</h3><p>Quatro evidências auditadas. A autorização não altera a Monday e não registra entregas diretamente.</p>
+<div class="pr-scroll"><table><thead><tr><th>Ciclo</th><th>Revisor</th><th>ID UA</th><th>Data (Bahia)</th><th>Formulário</th></tr></thead><tbody>
+<tr><td>131</td><td>Suellen Fonseca Santos</td><td>UCD_RAD_SAU_FISLTO_27_UA01</td><td>08/12/2026</td><td>13747174769</td></tr>
+<tr><td>134</td><td>Antonio da Conceição Meneses Junior</td><td>COA_NEG_COMTAL_26_UA02</td><td>08/12/2026</td><td>13747975504</td></tr>
+<tr><td>168</td><td>Suellen Fonseca Santos</td><td>UCD_RAD_SAU_FISDOR_27_UA02</td><td>13/12/2026</td><td>13781474599</td></tr>
+<tr><td>216</td><td>Nilmar Francisco da Silva Santos</td><td>UCD_RAD_NEG_GESCOS_27_UA01</td><td>14/12/2026</td><td>13784485062</td></tr>
+</tbody></table></div><p>Conceito das quatro evidências: Ajustes - Conteúdistas e DA.</p>
+<label><input type="checkbox" id="pr-historical-confirm"> Confirmo a autorização destas quatro evidências históricas.</label>
+<button type="button" id="pr-historical-submit" disabled>Autorizar quatro entregas históricas</button>
+<p id="pr-historical-result" role="status" aria-live="polite"></p></section>
 <div id="pr-cards" aria-live="polite"></div><div id="pr-daily" class="pr-controls" hidden></div><div id="pr-tabs" class="pr-controls"></div><div id="pr-summary"></div><div id="pr-filters" class="pr-controls"></div><div id="pr-meta" class="pr-controls" hidden></div><div class="pr-scroll"><table id="pr-table"></table></div>
 </section>
       <section id="viewPlanejamento" class="page-view plan-page" data-page="planejamento">
@@ -1719,6 +1730,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
   <script defer src="js/planejamento.js?v=20261215-2"></script>
   <script defer src="js/produtividade-diaria.js?v=20261215-2"></script>
   <script defer src="js/priorizacao.js?v=20261208v7"></script>
+  <script defer src="js/autorizacao-historica.js?v=20261215-h1"></script>
   <script defer src="js/dashboard.js?v=20261215-2"></script>
 
 
