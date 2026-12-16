@@ -370,7 +370,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
 <section class="page-view" data-page="priorizacao" id="viewPriorizacao">
 <h2>Priorização diária de materiais</h2><p id="pr-status" role="status" aria-live="polite"></p>
 <div class="pr-controls"><label>Data <input type="date" id="pr-data"></label><label>Início do histórico <input type="date" id="pr-inicio"></label><button id="pr-refresh">Atualizar</button><button id="pr-draft" hidden>Gerar rascunho</button><button id="pr-publish" hidden>Publicar prioridades</button><button id="pr-export" hidden>Exportar Excel</button></div>
-<section id="pr-historical" hidden style="margin:16px 0;padding:16px;border:1px solid #a30085;border-radius:8px">
+<section id="pr-historical" hidden inert style="display:none!important;margin:16px 0;padding:16px;border:1px solid #a30085;border-radius:8px">
 <h3>Autorização excepcional de entregas históricas</h3><p>Quatro evidências auditadas. A autorização não altera a Monday e não registra entregas diretamente.</p>
 <div class="pr-scroll"><table><thead><tr><th>Ciclo</th><th>Revisor</th><th>ID UA</th><th>Data (Bahia)</th><th>Formulário</th></tr></thead><tbody>
 <tr><td>131</td><td>Suellen Fonseca Santos</td><td>UCD_RAD_SAU_FISLTO_27_UA01</td><td>08/12/2026</td><td>13747174769</td></tr>
@@ -1730,7 +1730,7 @@ html:not(.bi-acesso-restrito) .nav a[href="projetos.html"] { display:none !impor
   <script defer src="js/planejamento.js?v=20261215-2"></script>
   <script defer src="js/produtividade-diaria.js?v=20261215-2"></script>
   <script defer src="js/priorizacao.js?v=20261208v7"></script>
-  <script defer src="js/autorizacao-historica.js?v=20261215-h1"></script>
+  <!-- Autorizacao historica: painel excepcional desativado na interface; codigo preservado. -->
   <script defer src="js/dashboard.js?v=20261215-2"></script>
 
 
