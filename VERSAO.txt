@@ -35,3 +35,5 @@ Restaura cartões de matriz/lote arrastáveis, quatro cotas, painel de fila UA/B
 salvamento e recuperação da ordem real via RPCs 2.3.3, bloqueio de rascunho
 desatualizado e continuidade das pendências retornadas pelo motor.
 Sem alterações SQL/Monday. Ver LEIA_REPRIORIZACAO_VISUAL.md.
+
+2026-12-18 — V25.46.78-R2: quadro de cartões e fila lado a lado em primeiro plano, cotas e filtros recolhíveis, indicadores abaixo do quadro; apresentação da fila com cinco colunas e agrupamento por revisor. Mesmas RPCs e proteções.

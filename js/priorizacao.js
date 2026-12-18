@@ -105,8 +105,8 @@ function renderDynamic(){
  const limit=Number(dynamicOptions.limite_diario)||10;
  if(!formState)formState=initForm(matrices);
  const f=formState;reconcileCards(f,matrices);
- const config=el('div');config.className='pr-rv-config';host.append(config);
- config.append(el('h4','Configuração da distribuição'));
+ const settings=el('details');settings.className='pr-rv-settings';settings.append(el('summary','Configuração da distribuição — cotas e filtros'));
+ const config=el('div');config.className='pr-rv-config';settings.append(config);
  const grid=el('div');grid.className='pr-dynamic-grid';config.append(grid);
  const label=(parent,t,control)=>{const l=el('label',t);l.append(control);parent.append(l);return control;};
  const toggle=(parent,t,control)=>{const l=el('label');l.className='pr-rv-check';l.append(control,el('span',t));parent.append(l);return control;};
@@ -122,13 +122,16 @@ function renderDynamic(){
  for(const st of dynamicOptions.status||[]){const c=el('input');c.type='checkbox';c.checked=f.statuses.includes(st.valor);toggle(controls,st.rotulo,c);c.onchange=()=>{f.statuses=c.checked?[...new Set([...f.statuses,st.valor])]:f.statuses.filter(x=>x!==st.valor);invalidate();};}
  const comp=el('input');comp.type='checkbox';comp.checked=f.comp;toggle(controls,'Compensar entre matrizes (mesmo material e revisor)',comp);comp.onchange=()=>{f.comp=comp.checked;invalidate();};
  const msg=el('p');msg.className='pr-rv-config-msg';msg.setAttribute('role','status');config.append(msg);
- const board=el('div');board.className='pr-rv-board';host.append(board);
+ const board=el('div');board.className='pr-rv-board';host.append(board,settings);
  const left=el('section');left.className='pr-rv-panel';left.append(el('h4','Prioridade do dia por bloco'),el('p','Arraste pela alça ou use as setas. Alt + ↑/↓ também altera a posição.'));board.append(left);
  const orderState=el('p');orderState.className='pr-rv-order-state';orderState.setAttribute('aria-live','polite');left.append(orderState);
  const list=el('ul');list.className='pr-rv-list';list.setAttribute('aria-label','Ordem dos cartões de matriz e lote');left.append(list);
  const actions=el('div');actions.className='pr-rv-actions';left.append(actions);
- const generateButton=el('button','Salvar prioridade e gerar rascunho');generateButton.type='button';generateButton.className='pr-rv-primary';actions.append(generateButton);
+ const generateButton=el('button','Salvar prioridade de hoje');generateButton.type='button';generateButton.className='pr-rv-primary';actions.append(generateButton);
  const reset=el('button','Voltar à automática');reset.type='button';reset.className='pr-rv-secondary';actions.append(reset);
+ const settingsButton=el('button','Configurar cotas e filtros');settingsButton.type='button';settingsButton.className='pr-rv-settings-button';actions.append(settingsButton);
+ settingsButton.onclick=()=>{settings.open=true;settings.scrollIntoView({behavior:'smooth',block:'nearest'});settings.querySelector('select')?.focus({preventScroll:true});};
+ const quotaStatus=el('p');quotaStatus.className='pr-rv-quota-status';quotaStatus.setAttribute('aria-live','polite');left.append(quotaStatus);
  const recovery=el('details');recovery.className='pr-rv-recovery';recovery.append(el('summary','Recuperar configuração salva pelo ID'));const recoveryRow=el('div');recoveryRow.className='pr-rv-actions';const recoveryId=el('input');recoveryId.type='number';recoveryId.min=1;recoveryId.placeholder='ID';recoveryId.setAttribute('aria-label','ID da configuração salva');const recoveryButton=el('button','Recuperar');recoveryButton.type='button';recoveryButton.className='pr-rv-secondary';recoveryRow.append(recoveryId,recoveryButton);recovery.append(recoveryRow);left.append(recovery);
  recoveryButton.onclick=()=>run(async()=>{const id=Number(recoveryId.value);if(!Number.isSafeInteger(id)||id<1)throw Error('Informe o ID da configuração.');await restoreConfiguration(id);render();});
  const right=el('section');right.className='pr-rv-panel pr-rv-preview';board.append(right);
@@ -169,29 +172,39 @@ function renderDynamic(){
  }
  reset.onclick=()=>{f.orderMode='automatica';f.cardOrder=[];invalidate();};
  function renderPreview(){
-  right.replaceChildren(el('h4','Fila resultante — UA e BDQ'));
-  if(!dynamicDraft){right.append(el('p','A ordem real dos materiais será calculada pelo Supabase, respeitando as cotas, os prazos e as pendências anteriores.'));const empty=el('div');empty.className='pr-rv-empty';empty.append(el('strong','Nenhum rascunho válido'),el('p','Defina as cotas e a ordem dos cartões. Depois salve a prioridade para consultar o resultado.'));right.append(empty);return;}
+  right.replaceChildren(el('h4','Fila de UAs e BDQs resultante'),el('p','Dentro de cada bloco, a ordem automática do BI é mantida. A coluna Δ mostra a variação de posição por revisor.'));
+  if(!dynamicDraft){
+   const chips=el('div');chips.className='pr-rv-chips';for(const title of ['Total','Pendências anteriores','Novas UAs','Novos BDQs']){const chip=el('div');chip.append(el('b','—'),el('span',title));chips.append(chip);}right.append(chips);
+   const wrap=el('div');wrap.className='pr-rv-table-wrap';const tbl=el('table');tbl.className='pr-rv-table';const head=el('thead'),tr=el('tr');['#','Material','Prazo','Prio. auto','Δ'].forEach(x=>tr.append(el('th',x)));head.append(tr);tbl.append(head);
+   const tb=el('tbody'),r=el('tr'),cell=el('td');cell.colSpan=5;const empty=el('div');empty.className='pr-rv-empty';empty.append(el('strong','Nenhum rascunho válido'),el('p','Configure as cotas, organize os cartões e salve a prioridade de hoje para gerar a fila real.'));cell.append(empty);r.append(cell);tb.append(r);tbl.append(tb);wrap.append(tbl);right.append(wrap);return;
+  }
   const d=dynamicDraft,all=d.materiais,items=all.filter(m=>m.destino==='Prioridade'),fila=all.filter(m=>m.destino==='Fila');
   const count=o=>items.filter(m=>m.origem_priorizacao===o).length;
   const title=el('p',`Configuração ${configId} · Rascunho não publicado · Ordem ${f.orderMode==='personalizada'?'personalizada':'automática'}`);title.className='pr-rv-caption';right.append(title);
-  const summary=el('div');summary.className='pr-integrated-summary';for(const [name,value] of [['Total',items.length],['Pendências anteriores',count('Pendente anterior')],['Transferidas',count('Pendente transferida')],['Novas UAs',d.total_novas_uas],['Novos BDQs',d.total_novos_bdqs],['Compensados',d.total_compensados]]){const c=el('div');c.append(el('small',name),el('strong',value??'—'));summary.append(c);}right.append(summary);
+  const summary=el('div');summary.className='pr-rv-chips';for(const [name,value] of [['Total',items.length],['Pendências anteriores',count('Pendente anterior')],['Transferidas',count('Pendente transferida')],['Novas UAs',d.total_novas_uas],['Novos BDQs',d.total_novos_bdqs],['Compensados',d.total_compensados]]){const c=el('div');c.append(el('b',value??'—'),el('span',name));summary.append(c);}right.append(summary);
   const switches=el('div');switches.className='pr-rv-actions';for(const [key,name,total] of [['Prioridade','Prioridades',items.length],['Fila','Fila',fila.length]]){const b=el('button',`${name} (${total})`);b.type='button';b.setAttribute('aria-selected',String(previewMode===key));b.onclick=()=>{previewMode=key;renderPreview();};switches.append(b);}right.append(switches);
   const wrap=el('div');wrap.className='pr-rv-table-wrap';const t=el('table');t.className='pr-rv-table';const head=el('thead'),tr=el('tr');
-  ['Ordem','Material / revisor','Bloco','Prazo','Auto','Δ','Origem'].forEach(x=>tr.append(el('th',x)));head.append(tr);t.append(head);
+  ['#','Material','Prazo','Prio. auto','Δ'].forEach(x=>tr.append(el('th',x)));head.append(tr);t.append(head);
   const body=el('tbody');const rows=(previewMode==='Fila'?fila:items).slice().sort((a,b)=>String(a.professor_nome||a.professor_email||'').localeCompare(String(b.professor_nome||b.professor_email||''),'pt-BR')||(num(a.ordem_distribuicao)??Infinity)-(num(b.ordem_distribuicao)??Infinity));
+  let previousReviewer=null;
   for(const m of rows){
-   const tr=el('tr'),order=num(m.ordem_distribuicao),auto=num(m.ordem_automatica_original);const delta=order!==null&&auto!==null?auto-order:null;const material=el('td');material.append(el('b',m.codigo_ua||String(m.monday_item_id??'—')),el('small',`${m.tipo_material_dinamico||m.categoria_material||''} · ${clean(m.professor_nome||m.professor_email)}`));const block=el('td');block.append(el('b',m.bloco||'—'),el('small',m.matriz_oferta||''));const deadline=m.prazo_entrega||m.prazo_validacao||m.prazo_revalidacao;const dl=typeof deadline==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(deadline)?deadline.split('-').reverse().join('/'):deadline;
+   const reviewer=m.professor_email||m.professor_nome||'Revisor não identificado';
+   if(previousReviewer!==reviewer){const group=el('tr');group.className='pr-rv-group';const cell=el('td',clean(m.professor_nome||m.professor_email)||'Revisor não identificado');cell.colSpan=5;group.append(cell);body.append(group);previousReviewer=reviewer;}
+   const tr=el('tr'),order=num(m.ordem_distribuicao),auto=num(m.ordem_automatica_original);const delta=order!==null&&auto!==null?auto-order:null;
+   const material=el('td');material.append(el('b',m.codigo_ua||String(m.monday_item_id??'—')),el('small',[m.tipo_material_dinamico||m.categoria_material,m.matriz_oferta,m.bloco].filter(Boolean).join(' · ')));
+   if(m.origem_priorizacao){const origin=el('small',m.origem_priorizacao);origin.className='pr-rv-origin';origin.dataset.origin=m.origem_priorizacao;material.append(origin);}
+   const deadline=m.prazo_entrega||m.prazo_validacao||m.prazo_revalidacao;const dl=typeof deadline==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(deadline)?deadline.split('-').reverse().join('/'):deadline;
    const diff=el('td',delta===null?'—':delta>0?'↑ '+delta:delta<0?'↓ '+Math.abs(delta):'—');diff.className=delta>0?'pr-rv-up':delta<0?'pr-rv-down':'';
-   tr.append(el('td',order??'—'),material,block,el('td',dl||'—'),el('td',auto??'—'),diff,el('td',m.origem_priorizacao||m.destino||'—'));body.append(tr);
+   const pos=el('td',order??'—');pos.className='pr-rv-pos';tr.append(pos,material,el('td',dl||'—'),el('td',auto??'—'),diff);body.append(tr);
   }
-  if(!rows.length){const tr=el('tr'),cell=el('td','Nenhum material nesta visão.');cell.colSpan=7;tr.append(cell);body.append(tr);}
-  t.append(body);wrap.append(t);right.append(wrap,el('p','Ordem e variação por revisor, conforme o resultado do motor. Dentro de cada cartão, a ordem automática é preservada.'));
+  if(!rows.length){const tr=el('tr'),cell=el('td','Nenhum material nesta visão.');cell.colSpan=5;tr.append(cell);body.append(tr);}
+  t.append(body);wrap.append(t);right.append(wrap);
   if(access.pode_publicar&&items.length){const publish=el('button','Publicar prioridades');publish.type='button';publish.className='pr-rv-primary';publish.onclick=()=>$('publish').click();right.append(publish);}
   const detail=el('details');detail.className='pr-rv-recovery';detail.append(el('summary','Distribuição por revisor'));const groups=new Map();
   for(const m of items){const k=m.professor_email;const r=groups.get(k)||{name:clean(m.professor_nome),old:0,transfer:0,ua:0,bdq:0,comp:0,total:0};r.total++;if(m.origem_priorizacao==='Pendente anterior')r.old++;else if(m.origem_priorizacao==='Pendente transferida')r.transfer++;else if(m.origem_priorizacao==='Nova'){if(m.categoria_material==='Unidade de Aprendizagem')r.ua++;else r.bdq++;if(m.compensacao_entre_matrizes===true)r.comp++;}groups.set(k,r);}
   const dw=el('div');dw.className='pr-rv-table-wrap';const dt=el('table');dt.className='pr-rv-table';const dh=el('tr');['Revisor','Anteriores','Transferidas','Novas UA','Novos BDQ','Compensados','Total'].forEach(x=>dh.append(el('th',x)));dt.append(dh);for(const r of [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name))){const tr=el('tr');[r.name,r.old,r.transfer,r.ua,r.bdq,r.comp,r.total].forEach(x=>tr.append(el('td',x)));dt.append(tr);}dw.append(dt);detail.append(dw);right.append(detail);
  }
- function update(){const total=f.qty.reduce((a,b)=>a+b,0);msg.textContent=valid()?`Novos por revisor: ${f.qty[0]+f.qty[2]} UA + ${f.qty[1]+f.qty[3]} BDQ = ${total}. Pendências elegíveis são adicionais, mesmo fora dos filtros.`:`Selecione duas matrizes distintas, pelo menos um status e cotas inteiras com total de 1 a ${limit}.`;generateButton.disabled=!valid();renderCards();renderPreview();}
+ function update(){const total=f.qty.reduce((a,b)=>a+b,0);msg.textContent=valid()?`Novos por revisor: ${f.qty[0]+f.qty[2]} UA + ${f.qty[1]+f.qty[3]} BDQ = ${total}. Pendências elegíveis são adicionais, mesmo fora dos filtros.`:`Selecione duas matrizes distintas, pelo menos um status e cotas inteiras com total de 1 a ${limit}.`;quotaStatus.textContent=valid()?`Novos por revisor: ${total} (${f.qty[0]+f.qty[2]} UA + ${f.qty[1]+f.qty[3]} BDQ). Pendências adicionais preservadas.`:'Defina as cotas e os filtros para gerar o rascunho.';generateButton.disabled=!valid();renderCards();renderPreview();}
  update();
  generateButton.onclick=()=>run(async()=>{
   if(!valid()||$('data').value!==today())throw Error('Configuração inválida.');

@@ -83,3 +83,37 @@
 #viewPriorizacao #pr-dynamic{container-type:inline-size}
 @container(max-width:790px){#viewPriorizacao .pr-rv-board{grid-template-columns:1fr}}
 @container(max-width:520px){#viewPriorizacao .pr-dynamic-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* R2 — quadro em primeiro plano, como o protótipo NQ aprovado. */
+#viewPriorizacao .pr-rv-hero{padding:28px 30px;border-radius:11px 11px 0 0}
+#viewPriorizacao .pr-rv-hero h3{font-family:Montserrat,Inter,system-ui,sans-serif;font-size:24px;font-weight:800}
+#viewPriorizacao .pr-rv-hero p{font-size:14px;line-height:1.5}
+#viewPriorizacao .pr-rv-board{grid-template-columns:minmax(290px,380px) minmax(0,1fr);gap:20px;padding:24px 20px 16px;align-items:start}
+#viewPriorizacao .pr-rv-panel{padding:18px;border-color:#e4dfea}
+#viewPriorizacao .pr-rv-panel h4{font-family:Montserrat,Inter,system-ui,sans-serif;font-size:16px;font-weight:700;color:#231b2b;margin-bottom:4px}
+#viewPriorizacao .pr-rv-panel>p{color:#6b6175;font-size:13px;line-height:1.5;margin-bottom:14px}
+#viewPriorizacao .pr-rv-order-state{font-size:12px!important;margin:0 0 10px!important}
+#viewPriorizacao .pr-rv-card{gap:12px;padding:10px 10px 10px 8px}
+#viewPriorizacao .pr-rv-card>strong{font-family:Montserrat,Inter,system-ui,sans-serif;font-weight:800;width:26px}
+#viewPriorizacao .pr-rv-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+#viewPriorizacao .pr-rv-chips>div{display:flex;align-items:center;gap:5px;padding:6px 10px;background:#f7f5fa;border-radius:8px;color:#231b2b;font-size:12px}
+#viewPriorizacao .pr-rv-chips b{font-family:Montserrat,Inter,system-ui,sans-serif;font-weight:700;color:#3b0a5c}
+#viewPriorizacao .pr-rv-settings-button{background:#fff;color:#5a1a85;border:1px solid #e4dfea;font-size:12px;font-weight:600}
+#viewPriorizacao .pr-rv-quota-status{font-size:12px!important;margin:10px 0 0!important;color:#5a1a85!important}
+#viewPriorizacao .pr-rv-settings{margin:0 20px 16px;background:white;border:1px solid #e4dfea;border-radius:12px}
+#viewPriorizacao .pr-rv-settings>summary{cursor:pointer;font-size:14px;font-weight:600;color:#3b0a5c;padding:13px 16px}
+#viewPriorizacao .pr-rv-settings[open]>summary{border-bottom:1px solid #e4dfea}
+#viewPriorizacao .pr-rv-settings .pr-rv-config{border:0;margin:0;padding:14px 16px;background:transparent}
+#viewPriorizacao .pr-rv-table{min-width:430px;font-size:13px}
+#viewPriorizacao .pr-rv-table th{font-size:11px;text-transform:uppercase;letter-spacing:.035em;background:#fff;border-bottom:2px solid #e4dfea;color:#6b6175}
+#viewPriorizacao .pr-rv-table :is(td,th){padding:7px 8px}
+#viewPriorizacao .pr-rv-table .pr-rv-pos{font-family:Montserrat,Inter,system-ui,sans-serif;font-weight:700;width:36px}
+#viewPriorizacao .pr-rv-table td b{font-weight:600;overflow-wrap:anywhere}
+#viewPriorizacao .pr-rv-table .pr-rv-group td{background:#faf8fc;color:#3b0a5c;font-weight:600;font-size:12px}
+#viewPriorizacao .pr-rv-origin{display:inline-block!important;font-size:10px;padding:2px 5px;border-radius:4px;background:#f3edf8;color:#5a1a85!important}
+#viewPriorizacao .pr-rv-origin[data-origin="Pendente anterior"]{background:#fff1d9;color:#88530c!important}
+#viewPriorizacao .pr-rv-origin[data-origin="Pendente transferida"]{background:#e2f3f3;color:#0f7c80!important}
+#viewPriorizacao .pr-rv-empty{min-height:120px;padding:20px 12px;border:0;background:#faf8fc}
+@media(max-width:1050px){#viewPriorizacao .pr-rv-board{grid-template-columns:1fr}}
+@container(max-width:790px){#viewPriorizacao .pr-rv-board{grid-template-columns:1fr}}
+@media(max-width:650px){#viewPriorizacao .pr-rv-hero{padding:18px}#viewPriorizacao .pr-rv-board{padding:12px 10px;gap:10px}#viewPriorizacao .pr-rv-settings{margin:0 10px 12px}#viewPriorizacao .pr-rv-panel{padding:12px}}
