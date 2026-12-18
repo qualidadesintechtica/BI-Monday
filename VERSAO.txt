@@ -29,3 +29,9 @@ Priorização V6 — 2026-12-03: indicadores de tempo e exportação. Ver LEIA_P
 2026-12-15 — Inteligência operacional fase 1: produtividade diária, risco/P90 e integridade temporal. Homologação em produção pendente.
 
 V25.46.75 — Produtividade por período, mapa de calor e evolução. Sem migração SQL.
+
+2026-12-18 — V25.46.78 · Repriorização visual
+Restaura cartões de matriz/lote arrastáveis, quatro cotas, painel de fila UA/BDQ,
+salvamento e recuperação da ordem real via RPCs 2.3.3, bloqueio de rascunho
+desatualizado e continuidade das pendências retornadas pelo motor.
+Sem alterações SQL/Monday. Ver LEIA_REPRIORIZACAO_VISUAL.md.
